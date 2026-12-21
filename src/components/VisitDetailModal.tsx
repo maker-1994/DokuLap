@@ -1,0 +1,391 @@
+import React, { useState } from 'react';
+import {
+  X,
+  FileDown,
+  Share2,
+  Pencil,
+  Trash2,
+  ExternalLink,
+  Loader2,
+} from 'lucide-react';
+import type { InspectorSettings, VisitRecord } from '../types';
+import { formatIndonesianDate } from '../lib/image';
+import { formatCoords, formatDistance, getGoogleMapsUrl } from '../lib/geo';
+import { generateVisitPDF, sharePDFFile, triggerBlobDownload } from '../lib/pdf';
+
+interface VisitDetailModalProps {
+  visit: VisitRecord;
+  settings: InspectorSettings;
+  onClose: () => void;
+  onEdit: (visit: VisitRecord) => void;
+  onDelete: (id: string) => void;
+  onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
+}
+
+export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
+  visit,
+  settings,
+  onClose,
+  onEdit,
+  onDelete,
+  onNotify,
+}) => {
+  const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const useReportNumber = settings.pdfFormat?.tampilkanNomorSurat !== false;
+
+  const jenisLabel =
+    visit.jenisKunjungan === 'Lainnya' && visit.jenisKunjunganLainnya
+      ? visit.jenisKunjunganLainnya
+      : visit.jenisKunjungan;
+
+  const handleDownloadPDF = async () => {
+    setPdfBusy('download');
+    try {
+      const { blob, filename } = await generateVisitPDF(visit, settings);
+      triggerBlobDownload(blob, filename);
+      onNotify('success', `Laporan PDF berhasil diunduh: ${filename}`);
+    } catch (err) {
+      onNotify('error', `Gagal membuat PDF: ${(err as Error).message}`);
+    } finally {
+      setPdfBusy(null);
+    }
+  };
+
+  const handleSharePDF = async () => {
+    setPdfBusy('share');
+    try {
+      const { blob, filename } = await generateVisitPDF(visit, settings);
+      const mode = await sharePDFFile(blob, filename, `${visit.schoolSnapshot.nama} — ${jenisLabel}`);
+      if (mode === 'downloaded') {
+        onNotify('info', 'Perangkat belum mendukung berbagi langsung. File PDF telah diunduh.');
+      }
+    } catch (err) {
+      onNotify('error', `Gagal membagikan PDF: ${(err as Error).message}`);
+    } finally {
+      setPdfBusy(null);
+    }
+  };
+
+  const statusTone = (status: string) => {
+    if (status === 'Baik') return 'text-[#0F5C4D] dark:text-[#6EE7C8] font-semibold';
+    if (status === 'Perlu Perbaikan') return 'text-[#B45309] dark:text-[#FBBF24] font-semibold';
+    if (status === 'Kritis') return 'text-[#B91C1C] dark:text-[#F87171] font-semibold';
+    return 'text-[#52615B] dark:text-[#96ABA2]';
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="w-full max-w-3xl max-h-[92vh] bg-[#F4F7F5] dark:bg-[#090F0D] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+        <div className="flex items-start justify-between gap-3 px-5 py-4 bg-white dark:bg-[#0F1815] border-b border-[#E1E8E4] dark:border-[#1B2923]">
+          <div className="min-w-0">
+            <p className="text-xs font-mono text-[#52615B] dark:text-[#96ABA2] tabular-nums">
+              {useReportNumber && visit.nomorLaporan ? `${visit.nomorLaporan} · ` : ''}
+              {visit.status === 'selesai' ? 'Selesai' : 'Draft'}
+            </p>
+            <h2 className="text-base sm:text-lg font-bold text-[#12201A] dark:text-white truncate mt-0.5">
+              {visit.schoolSnapshot.nama}
+            </h2>
+            <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+              {jenisLabel} · {formatIndonesianDate(visit.tanggalKunjungan)} · {visit.waktuKunjungan}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#52615B] dark:text-[#96ABA2] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] shrink-0"
+            aria-label="Tutup"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5 space-y-5">
+          <div className="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={handleDownloadPDF}
+              disabled={pdfBusy !== null}
+              className="min-h-[46px] px-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B] disabled:opacity-60 transition-colors"
+            >
+              {pdfBusy === 'download' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
+              <span>Unduh PDF</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleSharePDF}
+              disabled={pdfBusy !== null}
+              className="min-h-[46px] px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-[#12201A] dark:text-[#EBF2EE] text-sm font-semibold hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] disabled:opacity-60 transition-colors"
+            >
+              {pdfBusy === 'share' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
+              <span>Bagikan PDF</span>
+            </button>
+          </div>
+
+          <section className="rounded-2xl bg-white dark:bg-[#0F1815] border border-[#E1E8E4] dark:border-[#1B2923] p-4 space-y-2.5">
+            <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+              Dasar Kegiatan / Kunjungan
+            </h3>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+              <div>
+                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Sub Kegiatan</dt>
+                <dd className="font-medium text-[#12201A] dark:text-white mt-0.5">
+                  {visit.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Nomor Surat Tugas</dt>
+                <dd className="font-medium text-[#12201A] dark:text-white font-mono text-xs tabular-nums mt-0.5">
+                  {visit.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-'}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className="rounded-2xl bg-white dark:bg-[#0F1815] border border-[#E1E8E4] dark:border-[#1B2923] p-4 space-y-3">
+            <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+              Identitas & Verifikasi Lokasi
+            </h3>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+              <div>
+                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">NPSN / Jenjang</dt>
+                <dd className="font-medium text-[#12201A] dark:text-white font-mono tabular-nums">
+                  {visit.schoolSnapshot.npsn} · {visit.schoolSnapshot.bentukPendidikan} ({visit.schoolSnapshot.statusSekolah})
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Kepala Satuan</dt>
+                <dd className="font-medium text-[#12201A] dark:text-white">
+                  {visit.kepalaSekolahNama || '-'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Petugas Kunjungan</dt>
+                <dd className="font-medium text-[#12201A] dark:text-white">
+                  {visit.namaPetugas || '-'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Koordinat GPS</dt>
+                <dd className="font-medium text-[#12201A] dark:text-white font-mono text-xs tabular-nums flex items-center gap-2 flex-wrap">
+                  {visit.lokasiGPS ? (
+                    <>
+                      <span>{formatCoords(visit.lokasiGPS.latitude, visit.lokasiGPS.longitude)}</span>
+                      <a
+                        href={getGoogleMapsUrl(visit.lokasiGPS.latitude, visit.lokasiGPS.longitude)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 text-[#0F5C4D] dark:text-[#6EE7C8] hover:underline font-sans"
+                      >
+                        Peta
+                        <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </>
+                  ) : (
+                    <span>Belum direkam</span>
+                  )}
+                </dd>
+                {visit.lokasiGPS && (
+                  <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5 tabular-nums">
+                    Akurasi ±{visit.lokasiGPS.accuracy} m
+                    {visit.lokasiGPS.distanceFromSchoolMeters !== undefined && (
+                      <>
+                        {' · '}
+                        {formatDistance(visit.lokasiGPS.distanceFromSchoolMeters)} dari Dapodik (
+                        {visit.lokasiGPS.isWithinRadius ? 'Sesuai lokasi' : 'Di luar radius'})
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
+            </dl>
+            {visit.tujuanKunjungan && (
+              <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
+                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Tujuan Kunjungan</p>
+                <p className="text-sm text-[#12201A] dark:text-[#EBF2EE] mt-0.5 leading-relaxed">
+                  {visit.tujuanKunjungan}
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#DFE6E2] dark:border-[#1F2E28]">
+              <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+                Hasil Evaluasi Lapangan
+              </h3>
+            </div>
+            <div className="divide-y divide-[#EDF1EF] dark:divide-[#1E2C27]">
+              {visit.evaluasiItems.map((item, idx) => (
+                <div key={item.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-[#12201A] dark:text-[#EBF2EE]">
+                      <span className="text-[#52615B] dark:text-[#96ABA2] tabular-nums mr-1.5">
+                        {idx + 1}.
+                      </span>
+                      {item.aspek}
+                    </p>
+                    {item.catatan && (
+                      <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-1 leading-relaxed">
+                        {item.catatan}
+                      </p>
+                    )}
+                  </div>
+                  <span className={`text-xs whitespace-nowrap shrink-0 ${statusTone(item.status)}`}>
+                    {item.status === 'N/A' ? 'Belum dinilai' : item.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] p-4 space-y-3">
+            <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+              Catatan & Tindak Lanjut
+            </h3>
+            <div className="space-y-3 text-sm">
+              <div>
+                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Temuan Utama</p>
+                <p className="text-[#12201A] dark:text-[#EBF2EE] mt-0.5 whitespace-pre-wrap leading-relaxed">
+                  {visit.temuanUtama || '-'}
+                </p>
+              </div>
+              <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
+                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Rekomendasi</p>
+                <p className="text-[#12201A] dark:text-[#EBF2EE] mt-0.5 whitespace-pre-wrap leading-relaxed">
+                  {visit.rekomendasi || '-'}
+                </p>
+              </div>
+              <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
+                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Rencana Tindak Lanjut</p>
+                <p className="text-[#12201A] dark:text-[#EBF2EE] mt-0.5 whitespace-pre-wrap leading-relaxed">
+                  {visit.rencanaTindakLanjut || '-'}
+                </p>
+                {visit.targetTindakLanjut && (
+                  <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-1">
+                    Target selesai: {formatIndonesianDate(visit.targetTindakLanjut)}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {visit.photos.length > 0 && (
+            <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] p-4 space-y-3">
+              <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+                Dokumentasi Foto ({visit.photos.length})
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {visit.photos.map((p) => (
+                  <figure
+                    key={p.id}
+                    className="rounded-xl overflow-hidden border border-[#DFE6E2] dark:border-[#1F2E28] bg-[#F5F7F6] dark:bg-[#0D1613]"
+                  >
+                    <img
+                      src={p.dataUrl}
+                      alt={p.caption || p.kategori}
+                      className="w-full h-44 object-cover bg-[#E8EEEC]"
+                    />
+                    <figcaption className="p-2.5 text-xs">
+                      <p className="font-semibold text-[#12201A] dark:text-white">{p.kategori}</p>
+                      {p.caption && (
+                        <p className="text-[#52615B] dark:text-[#96ABA2] mt-0.5">{p.caption}</p>
+                      )}
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] p-4">
+            <h3 className="text-sm font-bold text-[#12201A] dark:text-white mb-3">
+              Pengesahan Tanda Tangan Digital
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-[#DFE6E2] p-3 text-center bg-white text-[#12201A]">
+                <p className="text-xs text-[#52615B] mb-2">Kepala Satuan Pendidikan</p>
+                {visit.tandaTanganKepsek ? (
+                  <img
+                    src={visit.tandaTanganKepsek}
+                    alt="Tanda tangan Kepala Satuan"
+                    className="h-20 mx-auto object-contain"
+                  />
+                ) : (
+                  <div className="h-20 flex items-center justify-center text-xs text-[#8A9892]">
+                    Belum ditandatangani
+                  </div>
+                )}
+                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DFE6E2]">
+                  {visit.kepalaSekolahNama || '-'}
+                </p>
+                <p className="text-xs text-[#52615B] font-mono tabular-nums">
+                  NIP. {visit.kepalaSekolahNip || '-'}
+                </p>
+              </div>
+              <div className="rounded-xl border border-[#DFE6E2] p-3 text-center bg-white text-[#12201A]">
+                <p className="text-xs text-[#52615B] mb-2">Petugas Kunjungan</p>
+                {visit.tandaTanganPetugas ? (
+                  <img
+                    src={visit.tandaTanganPetugas}
+                    alt="Tanda tangan Petugas"
+                    className="h-20 mx-auto object-contain"
+                  />
+                ) : (
+                  <div className="h-20 flex items-center justify-center text-xs text-[#8A9892]">
+                    Belum ditandatangani
+                  </div>
+                )}
+                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DFE6E2]">
+                  {visit.namaPetugas || '-'}
+                </p>
+                <p className="text-xs text-[#52615B] font-mono tabular-nums">
+                  NIP. {visit.nipPetugas || '-'}
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 px-5 py-3.5 bg-white dark:bg-[#121D19] border-t border-[#DFE6E2] dark:border-[#1F2E28] pb-safe">
+          {!confirmDelete ? (
+            <button
+              type="button"
+              onClick={() => setConfirmDelete(true)}
+              className="min-h-[42px] px-3.5 inline-flex items-center gap-1.5 rounded-xl text-sm font-medium text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FDF2F2] dark:hover:bg-[#2A1414] transition-colors"
+            >
+              <Trash2 className="w-4 h-4" />
+              <span>Hapus</span>
+            </button>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onDelete(visit.id)}
+                className="min-h-[42px] px-3.5 rounded-xl bg-[#B91C1C] text-white text-xs font-semibold hover:bg-[#991B1B]"
+              >
+                Ya, Hapus
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmDelete(false)}
+                className="min-h-[42px] px-3 rounded-xl border border-[#DFE6E2] dark:border-[#263831] text-xs font-medium text-[#52615B] dark:text-[#96ABA2]"
+              >
+                Batal
+              </button>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => onEdit(visit)}
+            className="min-h-[42px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-semibold text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] transition-colors"
+          >
+            <Pencil className="w-4 h-4" />
+            <span>Edit Laporan</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};

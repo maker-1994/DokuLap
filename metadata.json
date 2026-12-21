@@ -1,0 +1,6 @@
+{
+  "name": "DokuLap — Dokumentasi Lapangan",
+  "description": "Aplikasi dokumentasi kunjungan lapangan satuan pendidikan PAUD & Nonformal (TK/KB/SPS/TPA/PKBM/SKB) berbasis mobile dan offline dengan impor Excel Dapodik, verifikasi GPS, dikte suara, foto bukti, tanda tangan digital, dan format laporan PDF dinas yang dapat disesuaikan.",
+  "requestFramePermissions": ["geolocation", "camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,840 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  Save,
+  Download,
+  Upload,
+  HardDrive,
+  Wifi,
+  WifiOff,
+  ImagePlus,
+  Trash2,
+  Eye,
+  X,
+  FileDown,
+  Loader2,
+} from 'lucide-react';
+import type { InspectorSettings } from '../types';
+import { DEFAULT_PDF_FORMAT, estimateStorageUsage } from '../lib/db';
+import { exportFullBackup, importFullBackup } from '../lib/backup';
+import { useOnlineStatus } from '../lib/pwa';
+import { createSampleVisitForPreview, generateVisitPDF, triggerBlobDownload } from '../lib/pdf';
+import { SignaturePad } from '../components/SignaturePad';
+import { PWAInstallButton } from '../components/PWAInstallButton';
+import { ThemeToggle } from '../components/ThemeToggle';
+
+interface SettingsViewProps {
+  settings: InspectorSettings;
+  theme: 'light' | 'dark';
+  onToggleTheme: () => void;
+  onSaveSettings: (next: InspectorSettings) => Promise<void>;
+  onAfterRestore: () => Promise<void>;
+  onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
+}
+
+const ACCENT_PRESETS = [
+  { label: 'Emerald', hex: '#0F5C4D' },
+  { label: 'Navy', hex: '#1E3A5F' },
+  { label: 'Hitam Dinas', hex: '#1F2937' },
+  { label: 'Maroon', hex: '#7F1D1D' },
+];
+
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  settings,
+  theme,
+  onToggleTheme,
+  onSaveSettings,
+  onAfterRestore,
+  onNotify,
+}) => {
+  const [form, setForm] = useState<InspectorSettings>({
+    ...settings,
+    pdfFormat: { ...DEFAULT_PDF_FORMAT, ...(settings.pdfFormat || {}) },
+  });
+  const [saving, setSaving] = useState(false);
+  const [storageInfo, setStorageInfo] = useState<{ usageMB: number; quotaMB: number } | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewBusy, setPreviewBusy] = useState(false);
+  const restoreInputRef = useRef<HTMLInputElement | null>(null);
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const isOnline = useOnlineStatus();
+
+  useEffect(() => {
+    setForm({
+      ...settings,
+      pdfFormat: { ...DEFAULT_PDF_FORMAT, ...(settings.pdfFormat || {}) },
+    });
+  }, [settings]);
+
+  useEffect(() => {
+    estimateStorageUsage().then(setStorageInfo);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  const updatePdf = <K extends keyof InspectorSettings['pdfFormat']>(
+    key: K,
+    value: InspectorSettings['pdfFormat'][K]
+  ) => {
+    setForm((prev) => ({
+      ...prev,
+      pdfFormat: { ...DEFAULT_PDF_FORMAT, ...prev.pdfFormat, [key]: value },
+    }));
+  };
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+      onNotify('error', 'Logo harus berupa file gambar PNG atau JPG.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 420;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          const ratio = Math.min(maxDim / w, maxDim / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          updatePdf('logoDataUrl', canvas.toDataURL('image/png'));
+          onNotify('success', 'Logo perangkat daerah berhasil dimuat.');
+        }
+      };
+      img.onerror = () => onNotify('error', 'Gagal membaca gambar logo.');
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handlePreviewPDF = async () => {
+    setPreviewBusy(true);
+    try {
+      const sample = createSampleVisitForPreview(form);
+      const { blob } = await generateVisitPDF(sample, form);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(URL.createObjectURL(blob));
+    } catch (err) {
+      onNotify('error', `Gagal membuat pratinjau: ${(err as Error).message}`);
+    } finally {
+      setPreviewBusy(false);
+    }
+  };
+
+  const handleDownloadSample = async () => {
+    setPreviewBusy(true);
+    try {
+      const sample = createSampleVisitForPreview(form);
+      const { blob, filename } = await generateVisitPDF(sample, form);
+      triggerBlobDownload(blob, `Contoh_${filename}`);
+      onNotify('success', 'Contoh laporan PDF berhasil diunduh.');
+    } catch (err) {
+      onNotify('error', (err as Error).message);
+    } finally {
+      setPreviewBusy(false);
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      await onSaveSettings(form);
+      onNotify('success', 'Pengaturan profil & format laporan dinas berhasil disimpan.');
+    } catch (err) {
+      onNotify('error', (err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleRestore = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const res = await importFullBackup(file);
+      await onAfterRestore();
+      onNotify('success', `Backup dipulihkan: ${res.schools} satuan & ${res.visits} kunjungan.`);
+    } catch (err) {
+      onNotify('error', (err as Error).message);
+    }
+  };
+
+  const cardCls =
+    'rounded-3xl bg-white dark:bg-[#0F1815] border border-[#E1E8E4] dark:border-[#1B2923] p-5 sm:p-6';
+  const inputCls =
+    'w-full min-h-[44px] rounded-xl border border-[#D8E2DD] dark:border-[#24362F] bg-white dark:bg-[#0B1210] px-3.5 text-sm text-[#12201A] dark:text-[#EBF2EE] placeholder:text-[#8A9892] dark:placeholder:text-[#5F756C] focus:outline-none focus:border-[#0F5C4D] dark:focus:border-[#6EE7C8] focus:ring-2 focus:ring-[#0F5C4D]/15 disabled:opacity-50';
+  const labelCls = 'block text-xs font-semibold text-[#52615B] dark:text-[#96ABA2] mb-1.5';
+
+  const fmt = form.pdfFormat;
+
+  return (
+    <div className="space-y-5 max-w-3xl">
+      <div>
+        <h1 className="text-xl sm:text-2xl font-bold text-[#12201A] dark:text-white">
+          Pengaturan & Format Dinas
+        </h1>
+        <p className="text-sm text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+          Sesuaikan tampilan, kop surat, nomor surat, logo perangkat daerah, serta cadangan offline.
+        </p>
+      </div>
+
+      {/* Appearance, Offline & Install card */}
+      <section className={`${cardCls} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
+        <div className="space-y-1">
+          <p className="text-sm font-bold text-[#12201A] dark:text-white flex items-center gap-2">
+            {isOnline ? (
+              <Wifi className="w-4 h-4 text-[#0F5C4D] dark:text-[#6EE7C8]" />
+            ) : (
+              <WifiOff className="w-4 h-4 text-[#B45309] dark:text-[#FBBF24]" />
+            )}
+            <span>{isOnline ? 'Terhubung ke jaringan' : 'Mode Offline Aktif'}</span>
+          </p>
+          <p className="text-xs text-[#52615B] dark:text-[#96ABA2] flex items-center gap-1.5 tabular-nums">
+            <HardDrive className="w-3.5 h-3.5" />
+            {storageInfo
+              ? `Penyimpanan lokal: ${storageInfo.usageMB} MB dari ~${storageInfo.quotaMB} MB`
+              : 'Seluruh data tersimpan aman di penyimpanan lokal (IndexedDB).'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} showLabel />
+          <PWAInstallButton variant="card" />
+        </div>
+      </section>
+
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Kop Surat & Logo Perangkat Daerah */}
+        <section className={`${cardCls} space-y-4`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+                Kop Surat & Logo Perangkat Daerah
+              </h2>
+              <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+                Urutan kop: Alamat → No. Telepon → Laman & Email (1 baris) dengan 1 garis tegas.
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePreviewPDF}
+                disabled={previewBusy}
+                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#E7F2EF] dark:bg-[#18332B] text-[#0F5C4D] dark:text-[#6EE7C8] text-xs font-semibold hover:bg-[#d7eae5] dark:hover:bg-[#1F4238] whitespace-nowrap"
+              >
+                {previewBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
+                <span>Pratinjau PDF</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadSample}
+                disabled={previewBusy}
+                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-[#12201A] dark:text-[#EBF2EE] text-xs font-medium hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] whitespace-nowrap"
+              >
+                <FileDown className="w-3.5 h-3.5" />
+                <span>Contoh</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Logo Upload Box */}
+          <div className="rounded-xl bg-[#F5F7F6] dark:bg-[#0D1613] border border-[#DFE6E2] dark:border-[#1F2E28] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="w-20 h-20 rounded-xl border border-dashed border-[#B7C6BF] dark:border-[#30473F] bg-white flex items-center justify-center overflow-hidden shrink-0">
+              {fmt.logoDataUrl ? (
+                <img
+                  src={fmt.logoDataUrl}
+                  alt="Logo Perangkat Daerah"
+                  className="max-w-full max-h-full object-contain p-1"
+                />
+              ) : (
+                <span className="text-[11px] text-[#8A9892] text-center px-1">Belum ada logo</span>
+              )}
+            </div>
+            <div className="flex-1 space-y-2.5 min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  ref={logoInputRef}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={handleLogoUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => logoInputRef.current?.click()}
+                  className="min-h-[40px] px-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[#0F5C4D] dark:bg-[#15806B] text-white text-xs font-semibold hover:bg-[#0B463B] whitespace-nowrap"
+                >
+                  <ImagePlus className="w-4 h-4" />
+                  <span>{fmt.logoDataUrl ? 'Ganti Logo' : 'Unggah Logo Daerah'}</span>
+                </button>
+                {fmt.logoDataUrl && (
+                  <button
+                    type="button"
+                    onClick={() => updatePdf('logoDataUrl', undefined)}
+                    className="min-h-[40px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DFE6E2] dark:border-[#2C3E37] bg-white dark:bg-[#141F1B] text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FDF2F2] dark:hover:bg-[#2A1414]"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Hapus</span>
+                  </button>
+                )}
+              </div>
+              <div className="flex items-center gap-3 text-xs text-[#52615B] dark:text-[#96ABA2]">
+                <label className="whitespace-nowrap">Lebar Logo di PDF:</label>
+                <input
+                  type="range"
+                  min={14}
+                  max={30}
+                  value={fmt.logoWidthMm}
+                  onChange={(e) => updatePdf('logoWidthMm', Number(e.target.value))}
+                  className="flex-1 accent-[#0F5C4D]"
+                />
+                <span className="font-mono tabular-nums text-[#12201A] dark:text-white font-semibold w-11 text-right">
+                  {fmt.logoWidthMm} mm
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Baris 1 Kop (Instansi Induk)</label>
+              <input
+                type="text"
+                value={form.instansiInduk}
+                onChange={(e) => setForm({ ...form, instansiInduk: e.target.value })}
+                placeholder="PEMERINTAH KABUPATEN ..."
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Baris 2 Kop (Nama Perangkat Daerah)</label>
+              <input
+                type="text"
+                value={form.namaInstansi}
+                onChange={(e) => setForm({ ...form, namaInstansi: e.target.value })}
+                placeholder="DINAS PENDIDIKAN"
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Baris 3 Kop (Bidang / Unit Kerja — Opsional)</label>
+            <input
+              type="text"
+              value={fmt.subJudulInstansi}
+              onChange={(e) => updatePdf('subJudulInstansi', e.target.value)}
+              placeholder="BIDANG PEMBINAAN PAUD DAN PENDIDIKAN NONFORMAL"
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className={labelCls}>Alamat Kantor</label>
+            <input
+              type="text"
+              value={form.alamatInstansi}
+              onChange={(e) => setForm({ ...form, alamatInstansi: e.target.value })}
+              placeholder="Jl. Contoh Pendidikan No. 1, Kompleks Perkantoran"
+              className={inputCls}
+            />
+          </div>
+
+          <div>
+            <label className={labelCls}>No. Telepon (Baris di bawah alamat)</label>
+            <input
+              type="text"
+              value={form.telpInstansi ?? ''}
+              onChange={(e) => setForm({ ...form, telpInstansi: e.target.value })}
+              placeholder="(021) 1234567"
+              className={`${inputCls} font-mono tabular-nums`}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Laman / Website (1 baris dengan Email)</label>
+              <input
+                type="text"
+                value={form.lamanInstansi ?? ''}
+                onChange={(e) => setForm({ ...form, lamanInstansi: e.target.value })}
+                placeholder="https://disdik.daerah.go.id"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Email (1 baris dengan Laman)</label>
+              <input
+                type="email"
+                value={form.emailInstansi ?? ''}
+                onChange={(e) => setForm({ ...form, emailInstansi: e.target.value })}
+                placeholder="disdik@daerah.go.id"
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          {/* Live visual miniature Kop Preview */}
+          <div className="rounded-xl bg-white border border-[#DFE6E2] p-4 text-[#12201A]">
+            <p className="text-[10px] font-medium text-[#6B7A74] mb-2">
+              Contoh Susunan Kop Surat (1 garis tegas):
+            </p>
+            <div className={`flex items-center gap-3 ${fmt.perataanKop === 'center' ? 'justify-center' : 'justify-start'}`}>
+              {fmt.logoDataUrl && (
+                <img
+                  src={fmt.logoDataUrl}
+                  alt="Preview logo"
+                  className="w-10 h-10 object-contain shrink-0"
+                />
+              )}
+              <div className={`leading-tight ${fmt.perataanKop === 'center' ? 'text-center' : 'text-left'}`}>
+                <p className="text-[10px] font-bold uppercase tracking-wide">{form.instansiInduk || 'PEMERINTAH DAERAH'}</p>
+                <p className="text-xs font-bold uppercase" style={{ color: fmt.warnaAksen }}>
+                  {form.namaInstansi || 'DINAS PENDIDIKAN'}
+                </p>
+                {fmt.subJudulInstansi && (
+                  <p className="text-[9px] font-bold uppercase text-[#12201A]">{fmt.subJudulInstansi}</p>
+                )}
+                <p className="text-[9px] text-[#414E48] mt-0.5">{form.alamatInstansi || '-'}</p>
+                {form.telpInstansi && (
+                  <p className="text-[9px] text-[#414E48]">Telp. {form.telpInstansi}</p>
+                )}
+                {(form.lamanInstansi || form.emailInstansi) && (
+                  <p className="text-[9px] text-[#414E48]">
+                    {[
+                      form.lamanInstansi ? `Laman: ${form.lamanInstansi}` : '',
+                      form.emailInstansi ? `Email: ${form.emailInstansi}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+              </div>
+            </div>
+            <div className="mt-2.5 h-[3px] w-full" style={{ backgroundColor: fmt.warnaAksen }} />
+          </div>
+        </section>
+
+        {/* Format & Tata Letak Laporan PDF Dinas */}
+        <section className={`${cardCls} space-y-4`}>
+          <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+            Format & Tata Letak Laporan PDF Dinas
+          </h2>
+
+          <div>
+            <label className={labelCls}>Judul Dokumen Laporan</label>
+            <input
+              type="text"
+              value={fmt.judulLaporan}
+              onChange={(e) => updatePdf('judulLaporan', e.target.value)}
+              placeholder="LAPORAN DOKUMENTASI KUNJUNGAN LAPANGAN"
+              className={inputCls}
+            />
+          </div>
+
+          {/* Toggle Nomor Surat */}
+          <div className="rounded-xl bg-[#F5F7F6] dark:bg-[#0D1613] border border-[#DFE6E2] dark:border-[#1F2E28] p-3.5 space-y-3">
+            <label className="flex items-start gap-3 cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={fmt.tampilkanNomorSurat !== false}
+                onChange={(e) => updatePdf('tampilkanNomorSurat', e.target.checked)}
+                className="mt-0.5 h-5 w-5 accent-[#0F5C4D]"
+              />
+              <span className="text-sm font-semibold text-[#12201A] dark:text-white">
+                Gunakan & tampilkan Nomor Surat pada laporan
+                <span className="block text-xs font-normal text-[#52615B] dark:text-[#96ABA2]">
+                  Matikan jika laporan dinas Anda tidak mencantumkan nomor surat.
+                </span>
+              </span>
+            </label>
+            {fmt.tampilkanNomorSurat !== false && (
+              <div>
+                <label className={labelCls}>Prefix Nomor Surat</label>
+                <input
+                  type="text"
+                  value={fmt.prefixNomorSurat}
+                  onChange={(e) => updatePdf('prefixNomorSurat', e.target.value)}
+                  placeholder="DKL / 421.1"
+                  className={`${inputCls} font-mono`}
+                />
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label className={labelCls}>Ukuran Kertas</label>
+              <select
+                value={fmt.ukuranKertas}
+                onChange={(e) => updatePdf('ukuranKertas', e.target.value as 'a4' | 'f4')}
+                className={inputCls}
+              >
+                <option value="a4">A4 (210 × 297 mm)</option>
+                <option value="f4">F4 / Folio (215 × 330 mm)</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>Perataan Kop Surat</label>
+              <select
+                value={fmt.perataanKop}
+                onChange={(e) => updatePdf('perataanKop', e.target.value as 'center' | 'left')}
+                className={inputCls}
+              >
+                <option value="center">Rata Tengah</option>
+                <option value="left">Rata Kiri (sebelah logo)</option>
+              </select>
+            </div>
+            <div>
+              <label className={labelCls}>Susunan Lampiran Foto</label>
+              <select
+                value={fmt.kolomFoto}
+                onChange={(e) => updatePdf('kolomFoto', Number(e.target.value) === 3 ? 3 : 2)}
+                className={inputCls}
+              >
+                <option value={2}>2 Kolom (Foto Besar)</option>
+                <option value={3}>3 Kolom (Ringkas)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Warna Garis Kop & Header Tabel</label>
+            <div className="flex flex-wrap items-center gap-2">
+              {ACCENT_PRESETS.map((p) => {
+                const active = fmt.warnaAksen.toLowerCase() === p.hex.toLowerCase();
+                return (
+                  <button
+                    key={p.hex}
+                    type="button"
+                    onClick={() => updatePdf('warnaAksen', p.hex)}
+                    className={`min-h-[38px] px-3 inline-flex items-center gap-2 rounded-lg border text-xs font-semibold transition-colors ${
+                      active
+                        ? 'border-[#0F5C4D] dark:border-[#6EE7C8] bg-[#E7F2EF] dark:bg-[#18332B] text-[#12201A] dark:text-white'
+                        : 'border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-[#52615B] dark:text-[#96ABA2]'
+                    }`}
+                  >
+                    <span className="w-3.5 h-3.5 rounded-sm shrink-0" style={{ backgroundColor: p.hex }} />
+                    <span>{p.label}</span>
+                  </button>
+                );
+              })}
+              <input
+                type="color"
+                value={fmt.warnaAksen}
+                onChange={(e) => updatePdf('warnaAksen', e.target.value)}
+                className="h-[38px] w-12 rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] cursor-pointer p-1"
+                title="Pilih warna kustom"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className={labelCls}>Label Atas TTD Kiri</label>
+              <input
+                type="text"
+                value={fmt.labelTtdKiriAtas}
+                onChange={(e) => updatePdf('labelTtdKiriAtas', e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Jabatan TTD Kiri</label>
+              <input
+                type="text"
+                value={fmt.labelTtdKiriJabatan}
+                onChange={(e) => updatePdf('labelTtdKiriJabatan', e.target.value)}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Label Atas TTD Kanan</label>
+              <input
+                type="text"
+                value={fmt.labelTtdKananAtas}
+                onChange={(e) => updatePdf('labelTtdKananAtas', e.target.value)}
+                className={inputCls}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <p className="text-xs font-semibold text-[#52615B] dark:text-[#96ABA2]">
+              Bagian yang Ditampilkan di Laporan
+            </p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-[#12201A] dark:text-[#EBF2EE]">
+              {(
+                [
+                  ['tampilkanGPS', 'Verifikasi GPS'],
+                  ['tampilkanEvaluasi', 'Tabel Evaluasi'],
+                  ['tampilkanTindakLanjut', 'Tindak Lanjut'],
+                  ['tampilkanFoto', 'Lampiran Foto'],
+                ] as const
+              ).map(([key, label]) => (
+                <label
+                  key={key}
+                  className="flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#24342E] px-3 py-2.5 cursor-pointer bg-[#F9FBFA] dark:bg-[#0D1613]"
+                >
+                  <input
+                    type="checkbox"
+                    checked={Boolean(fmt[key])}
+                    onChange={(e) => updatePdf(key, e.target.checked)}
+                    className="h-4 w-4 accent-[#0F5C4D]"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className={labelCls}>Catatan Kaki (Footer PDF)</label>
+            <input
+              type="text"
+              value={fmt.catatanKaki}
+              onChange={(e) => updatePdf('catatanKaki', e.target.value)}
+              className={inputCls}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none text-sm text-[#12201A] dark:text-[#EBF2EE]">
+              <input
+                type="checkbox"
+                checked={fmt.tampilkanTembusan}
+                onChange={(e) => updatePdf('tampilkanTembusan', e.target.checked)}
+                className="h-4 w-4 accent-[#0F5C4D]"
+              />
+              <span>Tampilkan daftar Tembusan di bawah tanda tangan</span>
+            </label>
+            {fmt.tampilkanTembusan && (
+              <textarea
+                rows={3}
+                value={fmt.isiTembusan}
+                onChange={(e) => updatePdf('isiTembusan', e.target.value)}
+                className="w-full rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#0D1613] px-3.5 py-2.5 text-sm text-[#12201A] dark:text-[#EBF2EE] focus:outline-none focus:border-[#0F5C4D]"
+              />
+            )}
+          </div>
+        </section>
+
+        {/* Inspector default profile */}
+        <section className={`${cardCls} space-y-4`}>
+          <div>
+            <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+              Profil Petugas Kunjungan
+            </h2>
+            <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+              Otomatis mengisi nama, NIP, jabatan, dan tanda tangan pada kunjungan baru.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Nama Lengkap</label>
+              <input
+                type="text"
+                value={form.namaPetugas}
+                onChange={(e) => setForm({ ...form, namaPetugas: e.target.value })}
+                placeholder="Nama lengkap & gelar"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>NIP</label>
+              <input
+                type="text"
+                value={form.nipPetugas}
+                onChange={(e) => setForm({ ...form, nipPetugas: e.target.value })}
+                placeholder="Opsional"
+                className={`${inputCls} font-mono tabular-nums`}
+              />
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label className={labelCls}>Jabatan</label>
+              <input
+                type="text"
+                value={form.jabatanPetugas}
+                onChange={(e) => setForm({ ...form, jabatanPetugas: e.target.value })}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Radius Verifikasi GPS (meter)</label>
+              <input
+                type="number"
+                min={50}
+                max={2000}
+                value={form.radiusVerifikasiMeter}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    radiusVerifikasiMeter: Math.max(50, Number(e.target.value) || 250),
+                  })
+                }
+                className={`${inputCls} tabular-nums`}
+              />
+            </div>
+          </div>
+
+          <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27] space-y-3.5">
+            <div>
+              <p className="text-xs font-bold text-[#12201A] dark:text-white">
+                Dasar Kegiatan / Kunjungan Default (Opsional)
+              </p>
+              <p className="text-xs text-[#6B7A74] dark:text-[#89A096] mt-0.5">
+                Otomatis terisi sebagai poin pertama (Bagian A) saat membuat laporan kunjungan baru.
+              </p>
+            </div>
+            <div>
+              <label className={labelCls}>Sub Kegiatan Default</label>
+              <input
+                type="text"
+                value={form.defaultSubKegiatan ?? ''}
+                onChange={(e) => setForm({ ...form, defaultSubKegiatan: e.target.value })}
+                placeholder="Pembinaan Kelembagaan dan Manajemen PAUD & Nonformal"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls}>Nomor Surat Tugas Default</label>
+              <input
+                type="text"
+                value={form.defaultNomorSuratTugas ?? ''}
+                onChange={(e) => setForm({ ...form, defaultNomorSuratTugas: e.target.value })}
+                placeholder="094/125/BID.PAUD-PNF/2026"
+                className={`${inputCls} font-mono tabular-nums`}
+              />
+            </div>
+          </div>
+
+          <label className="flex items-start gap-3 pt-1 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={form.watermarkFoto}
+              onChange={(e) => setForm({ ...form, watermarkFoto: e.target.checked })}
+              className="mt-0.5 h-5 w-5 accent-[#0F5C4D]"
+            />
+            <span className="text-sm text-[#12201A] dark:text-[#EBF2EE]">
+              Sematkan watermark waktu, nama satuan & titik GPS pada foto
+              <span className="block text-xs text-[#52615B] dark:text-[#96ABA2]">
+                Membantu keaslian bukti dokumentasi saat dicetak ke laporan PDF.
+              </span>
+            </span>
+          </label>
+
+          <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
+            <SignaturePad
+              label="Tanda Tangan Default Petugas"
+              sublabel="Digunakan otomatis setiap membuat laporan baru"
+              value={form.tandaTanganPetugasDefault}
+              onChange={(sig) => setForm({ ...form, tandaTanganPetugasDefault: sig })}
+            />
+          </div>
+        </section>
+
+        <button
+          type="submit"
+          disabled={saving}
+          className="w-full sm:w-auto min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B] disabled:opacity-60 transition-colors shadow-sm"
+        >
+          <Save className="w-4 h-4" />
+          <span>{saving ? 'Menyimpan...' : 'Simpan Semua Pengaturan'}</span>
+        </button>
+      </form>
+
+      {/* Backup & restore */}
+      <section className={`${cardCls} space-y-3.5`}>
+        <div>
+          <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+            Cadangkan & Pulihkan Data
+          </h2>
+          <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+            Ekspor seluruh data satuan PAUD &amp; Nonformal, riwayat kunjungan, foto, logo dinas, dan tanda tangan ke satu file JSON.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2.5">
+          <button
+            type="button"
+            onClick={async () => {
+              await exportFullBackup();
+              onNotify('success', 'File cadangan data DokuLap berhasil diunduh.');
+            }}
+            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-semibold text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26]"
+          >
+            <Download className="w-4 h-4 text-[#0F5C4D] dark:text-[#6EE7C8]" />
+            <span>Unduh Cadangan (JSON)</span>
+          </button>
+          <input
+            ref={restoreInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleRestore}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => restoreInputRef.current?.click()}
+            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-semibold text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26]"
+          >
+            <Upload className="w-4 h-4 text-[#0F5C4D] dark:text-[#6EE7C8]" />
+            <span>Pulihkan Cadangan</span>
+          </button>
+        </div>
+      </section>
+
+      {/* Live PDF Preview Modal */}
+      {previewUrl && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="w-full max-w-4xl h-[88vh] bg-white dark:bg-[#121D19] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#DFE6E2] dark:border-[#1F2E28]">
+              <div>
+                <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+                  Pratinjau Format Laporan Dinas ({fmt.ukuranKertas.toUpperCase()})
+                </h3>
+                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">
+                  Tampilan ini menggunakan pengaturan terbaru sebelum Anda menyimpannya.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  URL.revokeObjectURL(previewUrl);
+                  setPreviewUrl(null);
+                }}
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#52615B] dark:text-[#96ABA2] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26]"
+                aria-label="Tutup pratinjau"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <iframe
+              src={previewUrl}
+              title="Pratinjau PDF Laporan Dinas"
+              className="w-full flex-1 bg-[#E7ECEA]"
+            />
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

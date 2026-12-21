@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-brand: #0F5C4D;
+  --color-brand-dark: #0B463B;
+  --color-brand-soft: #E7F2EF;
+  --color-canvas: #F4F7F5;
+  --color-surface: #FFFFFF;
+  --color-ink: #12201A;
+  --color-muted: #52615B;
+  --color-line: #E1E8E4;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html.dark {
+    background-color: #090F0D;
+    color: #EBF2EE;
+  }
+
+  body {
+    overscroll-behavior-y: none;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Safe-area padding helper for mobile bottom bar */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CFD8D4;
+  border-radius: 9999px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #2C3D36;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9EB0A8;
+}
+
+/* Periodic horizontal & vertical flip animation for footer phrases */
+@keyframes periodicFlipHV {
+  0%, 24% {
+    transform: perspective(400px) rotateY(0deg) rotateX(0deg);
+  }
+  32%, 44% {
+    transform: perspective(400px) rotateY(180deg) rotateX(0deg);
+  }
+  52%, 68% {
+    transform: perspective(400px) rotateY(0deg) rotateX(0deg);
+  }
+  76%, 88% {
+    transform: perspective(400px) rotateY(0deg) rotateX(180deg);
+  }
+  96%, 100% {
+    transform: perspective(400px) rotateY(0deg) rotateX(0deg);
+  }
+}
+
+.footer-flip-hv {
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform;
+  animation: periodicFlipHV 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.footer-flip-hv-delayed {
+  display: inline-block;
+  transform-origin: center center;
+  will-change: transform;
+  animation: periodicFlipHV 9s cubic-bezier(0.22, 1, 0.36, 1) 1.5s infinite;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .footer-flip-hv,
+  .footer-flip-hv-delayed {
+    animation: none !important;
+  }
+}
