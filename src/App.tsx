@@ -51,7 +51,11 @@ function getInitialTheme(): 'light' | 'dark' {
   } catch {
     // Ignore storage access errors in restricted browser contexts
   }
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  try {
+    return window.matchMedia?.('(prefers-color-scheme: dark)')?.matches ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
 }
 
 export default function App() {

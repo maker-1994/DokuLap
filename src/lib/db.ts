@@ -49,6 +49,9 @@ function getDB(): Promise<IDBPDatabase<DokuLapDB>> {
           db.createObjectStore('settings', { keyPath: 'id' });
         }
       },
+    }).catch((err) => {
+      dbPromise = null;
+      throw err;
     });
   }
   return dbPromise;
