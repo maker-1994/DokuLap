@@ -22,8 +22,8 @@ import {
   type OvalMonthPoint,
 } from '../components/OvalCharts';
 
-const HERO_IMG = '/src/assets/images/school_courtyard_banner_1797864953762.jpg';
-const DESK_IMG = '/src/assets/images/supervision_report_desk_1797864953554.jpg';
+import HERO_IMG from '../assets/images/school_courtyard_banner_1797864953762.jpg';
+import DESK_IMG from '../assets/images/supervision_report_desk_1797864953554.jpg';
 
 const JENJANG_META: Record<string, { label: string; color: string; gradientTo: string }> = {
   TK: { label: 'Taman Kanak-Kanak', color: '#1E40AF', gradientTo: '#3B82F6' },

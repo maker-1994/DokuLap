@@ -45,8 +45,12 @@ const THEME_STORAGE_KEY = 'dokulap-theme';
 
 function getInitialTheme(): 'light' | 'dark' {
   if (typeof window === 'undefined') return 'light';
-  const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
-  if (saved === 'dark' || saved === 'light') return saved;
+  try {
+    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === 'dark' || saved === 'light') return saved;
+  } catch {
+    // Ignore storage access errors in restricted browser contexts
+  }
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
@@ -77,7 +81,11 @@ export default function App() {
     } else {
       root.classList.remove('dark');
     }
-    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage access errors in restricted browser contexts
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
       meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#1E40AF');
@@ -194,7 +202,7 @@ export default function App() {
             className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 group"
           >
             <img
-              src="/icon.svg"
+              src="./icon.svg"
               alt=""
               className="w-8 h-8 rounded-xl shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
             />
@@ -254,7 +262,7 @@ export default function App() {
           onClick={() => setActiveTab('beranda')}
           className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
         >
-          <img src="/icon.svg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
+          <img src="./icon.svg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
           <span className="text-base font-bold tracking-tight text-[#0F172A] dark:text-white">
             Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
           </span>

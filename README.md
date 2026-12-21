@@ -28,19 +28,25 @@ npm run build
 npm run preview
 ```
 
-## Deploy ke GitHub & Vercel
+## Deploy ke GitHub Pages
 
-1. **Push ke GitHub**:
+Aplikasi sudah dilengkapi workflow otomatis `.github/workflows/deploy.yml` dan konfigurasi path relatif (`base: './'`) agar tidak tampil halaman putih di subpath GitHub Pages (`https://<username>.github.io/<repo>/`).
+
+1. **Push ke GitHub** (pastikan branch `main`):
    ```bash
-   git init
    git add .
-   git commit -m "Initial commit: DokuLap PAUD & Nonformal"
-   git branch -M main
-   git remote add origin https://github.com/<username>/<repo>.git
-   git push -u origin main
+   git commit -m "Fix GitHub Pages deploy (relative base & Actions workflow)"
+   git push origin main
    ```
-2. **Deploy di Vercel**:
-   - Buka [vercel.com](https://vercel.com) → **Add New Project** → pilih repository GitHub Anda.
-   - Framework preset otomatis terdeteksi sebagai **Vite** (konfigurasi lengkap sudah tersedia di `vercel.json`).
-   - Tidak ada environment variable wajib yang perlu diisi (seluruh fitur berjalan client-side & offline-first).
-   - Klik **Deploy**.
+2. **Aktifkan GitHub Pages via GitHub Actions**:
+   - Buka repository di GitHub → **Settings** → **Pages**.
+   - Pada bagian **Build and deployment → Source**, pilih **GitHub Actions** (jangan pilih *Deploy from a branch*, karena browser tidak bisa menjalankan file TypeScript/TSX secara langsung).
+   - Buka tab **Actions**, tunggu workflow **Deploy to GitHub Pages** selesai hijau, lalu buka URL GitHub Pages yang muncul.
+
+## Deploy ke Vercel
+
+- Buka [vercel.com](https://vercel.com) → **Add New Project** → pilih repository GitHub Anda.
+- Framework preset otomatis terdeteksi sebagai **Vite** (konfigurasi lengkap sudah tersedia di `vercel.json`).
+- Tidak ada environment variable wajib yang perlu diisi (seluruh fitur berjalan client-side & offline-first).
+- Klik **Deploy**.
+
