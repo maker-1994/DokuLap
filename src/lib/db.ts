@@ -27,12 +27,19 @@ interface DokuLapDB extends DBSchema {
 
 const DB_NAME = 'dokulap-offline-db';
 const DB_VERSION = 1;
+const DB_OPEN_TIMEOUT_MS = 8000;
 
 let dbPromise: Promise<IDBPDatabase<DokuLapDB>> | null = null;
 
 function getDB(): Promise<IDBPDatabase<DokuLapDB>> {
+  if (typeof indexedDB === 'undefined' || !indexedDB) {
+    return Promise.reject(
+      new Error('Penyimpanan lokal (IndexedDB) tidak tersedia di browser ini.')
+    );
+  }
+
   if (!dbPromise) {
-    dbPromise = openDB<DokuLapDB>(DB_NAME, DB_VERSION, {
+    const openTask = openDB<DokuLapDB>(DB_NAME, DB_VERSION, {
       upgrade(db) {
         if (!db.objectStoreNames.contains('schools')) {
           const schoolStore = db.createObjectStore('schools', { keyPath: 'id' });
@@ -49,10 +56,38 @@ function getDB(): Promise<IDBPDatabase<DokuLapDB>> {
           db.createObjectStore('settings', { keyPath: 'id' });
         }
       },
-    }).catch((err) => {
-      dbPromise = null;
-      throw err;
+      blocked() {
+        console.warn('Pembukaan IndexedDB terhambat tab lain.');
+      },
+      blocking(_currentVersion, _blockedVersion, event) {
+        try {
+          (event.target as IDBDatabase | null)?.close();
+        } catch {
+          // Ignore close errors
+        }
+        dbPromise = null;
+      },
+      terminated() {
+        console.warn('Koneksi IndexedDB dihentikan browser; akan dibuka ulang saat dibutuhkan.');
+        dbPromise = null;
+      },
     });
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeoutTask = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new Error('Waktu tunggu membuka penyimpanan lokal habis.'));
+      }, DB_OPEN_TIMEOUT_MS);
+    });
+
+    dbPromise = Promise.race([openTask, timeoutTask])
+      .finally(() => {
+        if (timer !== undefined) clearTimeout(timer);
+      })
+      .catch((err) => {
+        dbPromise = null;
+        throw err;
+      });
   }
   return dbPromise;
 }
@@ -100,7 +135,9 @@ export const DEFAULT_SETTINGS: InspectorSettings = {
 export async function getAllSchools(): Promise<School[]> {
   const db = await getDB();
   const list = await db.getAll('schools');
-  return list.sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+  return list
+    .filter((item): item is School => Boolean(item && typeof item === 'object'))
+    .sort((a, b) => (a.nama ?? '').localeCompare(b.nama ?? '', 'id'));
 }
 
 export async function upsertSchool(school: School): Promise<void> {
@@ -113,14 +150,15 @@ export async function bulkUpsertSchools(schools: School[]): Promise<{ added: num
   const existing = await db.getAll('schools');
   const existingByNpsn = new Map<string, School>();
   for (const s of existing) {
-    if (s.npsn) existingByNpsn.set(s.npsn.trim(), s);
+    const clean = (s?.npsn ?? '').trim();
+    if (clean) existingByNpsn.set(clean, s);
   }
 
   let added = 0;
   let updated = 0;
   const tx = db.transaction('schools', 'readwrite');
   for (const s of schools) {
-    const cleanNpsn = s.npsn.trim();
+    const cleanNpsn = (s?.npsn ?? '').trim();
     const match = cleanNpsn ? existingByNpsn.get(cleanNpsn) : undefined;
     if (match) {
       await tx.store.put({ ...match, ...s, id: match.id, updatedAt: new Date().toISOString() });
@@ -143,7 +181,9 @@ export async function deleteSchool(id: string): Promise<void> {
 export async function getAllVisits(): Promise<VisitRecord[]> {
   const db = await getDB();
   const list = await db.getAll('visits');
-  return list.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return list
+    .filter((item): item is VisitRecord => Boolean(item && typeof item === 'object'))
+    .sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
 }
 
 export async function upsertVisit(visit: VisitRecord): Promise<void> {

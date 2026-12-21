@@ -79,20 +79,24 @@ export default function App() {
   const isOnline = useOnlineStatus();
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') {
-      root.classList.add('dark');
-    } else {
-      root.classList.remove('dark');
+    try {
+      const root = document.documentElement;
+      if (theme === 'dark') {
+        root.classList.add('dark');
+      } else {
+        root.classList.remove('dark');
+      }
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#1E40AF');
+      }
+    } catch {
+      // Ignore DOM update errors in restricted contexts
     }
     try {
       window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
       // Ignore storage access errors in restricted browser contexts
-    }
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#1E40AF');
     }
   }, [theme]);
 
@@ -115,7 +119,8 @@ export default function App() {
       setVisits(vList);
       setSettings(st);
     } catch (err) {
-      notify('error', `Gagal membaca penyimpanan lokal: ${(err as Error).message}`);
+      const message = err instanceof Error ? err.message : String(err);
+      notify('error', `Gagal membaca penyimpanan lokal: ${message}`);
     } finally {
       setLoading(false);
     }
