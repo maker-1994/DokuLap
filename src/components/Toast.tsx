@@ -22,9 +22,9 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
   if (!toast) return null;
 
   const styles = {
-    success: 'bg-[#0F5C4D] text-white',
+    success: 'bg-gradient-to-r from-[#1E40AF] to-[#2563EB] text-white',
     error: 'bg-[#B91C1C] text-white',
-    info: 'bg-[#13211B] text-white',
+    info: 'bg-[#EA580C] text-white',
   }[toast.type];
 
   const Icon = toast.type === 'success' ? CheckCircle2 : toast.type === 'error' ? AlertCircle : Info;
@@ -33,7 +33,7 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
     <div className="fixed top-16 sm:top-5 right-4 left-4 sm:left-auto sm:max-w-md z-[60] pointer-events-none">
       <div
         role="status"
-        className={`pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 shadow-lg ${styles}`}
+        className={`anim-toast-in pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 shadow-xl ${styles}`}
       >
         <Icon className="w-5 h-5 shrink-0 mt-0.5" />
         <p className="text-sm font-medium leading-snug flex-1">{toast.text}</p>

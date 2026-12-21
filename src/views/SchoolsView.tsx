@@ -82,10 +82,10 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-[#12201A] dark:text-white">
+          <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white">
             Data Satuan Pendidikan PAUD &amp; Nonformal
           </h1>
-          <p className="text-sm text-[#52615B] dark:text-[#96ABA2] mt-0.5 tabular-nums">
+          <p className="text-sm text-[#4E5D78] dark:text-[#94A3B8] mt-0.5 tabular-nums">
             {schools.length} satuan (TK/KB/SPS/TPA/PKBM/SKB) tersimpan untuk digunakan offline.
           </p>
         </div>
@@ -102,7 +102,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={importing}
-            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
           >
             {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
             <span>Impor Excel Dapodik</span>
@@ -113,15 +113,15 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
               downloadDapodikTemplate();
               onNotify('info', 'Template Excel Dapodik PAUD & Nonformal berhasil diunduh.');
             }}
-            className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-sm font-medium text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-sm font-medium text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] whitespace-nowrap shrink-0"
           >
-            <Download className="w-4 h-4 text-[#0F5C4D] dark:text-[#6EE7C8]" />
+            <Download className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
             <span>Template</span>
           </button>
           <button
             type="button"
             onClick={onAddSchool}
-            className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-sm font-medium text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] whitespace-nowrap shrink-0"
+            className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-sm font-medium text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Manual</span>
@@ -129,7 +129,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
         </div>
       </div>
 
-      <div className="rounded-2xl bg-[#E7F2EF]/75 dark:bg-[#11241E] border border-[#CFE0DB] dark:border-[#1E3B31] px-4 py-3 text-xs text-[#12201A] dark:text-[#DCE8E2] leading-relaxed">
+      <div className="rounded-2xl bg-[#EEF3FF]/75 dark:bg-[#122042] border border-[#D1DDF7] dark:border-[#243761] px-4 py-3 text-xs text-[#0F172A] dark:text-[#DDE6F5] leading-relaxed">
         Mendukung file Excel ekspor Dapodik (<strong>.xlsx, .xls, .csv</strong>) khusus jenjang{' '}
         <strong>TK, KB, SPS, TPA, PKBM, dan SKB</strong>. Kolom dikenali otomatis termasuk{' '}
         <span className="font-mono">NPSN</span>, <span className="font-mono">Nama Satuan Pendidikan</span>,{' '}
@@ -141,16 +141,16 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
       {schools.length > 0 && (
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[#8A9892] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama satuan, NPSN, kecamatan, atau kepala satuan..."
-              className="w-full min-h-[44px] rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#0D1613] pl-10 pr-4 text-sm text-[#12201A] dark:text-[#EBF2EE] placeholder:text-[#8A9892] focus:outline-none focus:border-[#0F5C4D]"
+              className="w-full min-h-[44px] rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#0B1222] pl-10 pr-4 text-sm text-[#0F172A] dark:text-[#EEF2F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1E40AF]"
             />
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E7ECEA] dark:bg-[#15221D] overflow-x-auto max-w-full">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E6ECF5] dark:bg-[#152038] overflow-x-auto max-w-full">
             {(['Semua', ...JENJANG_OPTIONS] as const).map((opt) => (
               <button
                 key={opt}
@@ -158,8 +158,8 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
                 onClick={() => setJenjangFilter(opt)}
                 className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   jenjangFilter === opt
-                    ? 'bg-white dark:bg-[#0D1613] text-[#0F5C4D] dark:text-[#6EE7C8] shadow-sm'
-                    : 'text-[#52615B] dark:text-[#96ABA2] hover:text-[#12201A] dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#0B1222] text-[#1E40AF] dark:text-[#60A5FA] shadow-sm'
+                    : 'text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 {opt}
@@ -170,13 +170,13 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
       )}
 
       {schools.length === 0 ? (
-        <div className="rounded-2xl bg-white dark:bg-[#121D19] border border-dashed border-[#C7D4CE] dark:border-[#2C4038] p-10 text-center space-y-3">
-          <FileSpreadsheet className="w-9 h-9 text-[#0F5C4D] dark:text-[#6EE7C8] mx-auto" />
+        <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-dashed border-[#C6D3E8] dark:border-[#2B3F63] p-10 text-center space-y-3">
+          <FileSpreadsheet className="w-9 h-9 text-[#1E40AF] dark:text-[#60A5FA] mx-auto" />
           <div className="space-y-1 max-w-md mx-auto">
-            <h2 className="text-base font-bold text-[#12201A] dark:text-white">
+            <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
               Belum ada data satuan pendidikan
             </h2>
-            <p className="text-sm text-[#52615B] dark:text-[#96ABA2]">
+            <p className="text-sm text-[#4E5D78] dark:text-[#94A3B8]">
               Impor file Excel Dapodik jenjang TK/KB/SPS/TPA/PKBM/SKB atau tambahkan secara manual agar siap dipilih saat kunjungan lapangan.
             </p>
           </div>
@@ -184,7 +184,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="min-h-[44px] px-5 inline-flex items-center gap-2 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B]"
+              className="min-h-[44px] px-5 inline-flex items-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082]"
             >
               <FileSpreadsheet className="w-4 h-4" />
               <span>Pilih File Excel</span>
@@ -192,7 +192,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             <button
               type="button"
               onClick={() => downloadDapodikTemplate()}
-              className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-medium text-[#12201A] dark:text-[#EBF2EE]"
+              className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-medium text-[#0F172A] dark:text-[#EEF2F9]"
             >
               <Download className="w-4 h-4" />
               <span>Unduh Template</span>
@@ -200,32 +200,32 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] divide-y divide-[#EDF1EF] dark:divide-[#1E2C27] overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] divide-y divide-[#E9EEF7] dark:divide-[#1E2B45] overflow-hidden">
           {filtered.length === 0 ? (
-            <p className="p-8 text-sm text-[#52615B] dark:text-[#96ABA2] text-center">
+            <p className="p-8 text-sm text-[#4E5D78] dark:text-[#94A3B8] text-center">
               Tidak ada satuan pendidikan yang cocok dengan pencarian Anda.
             </p>
           ) : (
             filtered.map((s) => (
               <div
                 key={s.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#FAFBFA] dark:hover:bg-[#172520] transition-colors"
+                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F7F9FC] dark:hover:bg-[#17233E] transition-colors"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="text-sm font-bold text-[#12201A] dark:text-white truncate">
+                  <p className="text-sm font-bold text-[#0F172A] dark:text-white truncate">
                     {s.nama}
                   </p>
-                  <p className="text-xs text-[#52615B] dark:text-[#96ABA2] font-mono tabular-nums">
+                  <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] font-mono tabular-nums">
                     NPSN {s.npsn} · {s.bentukPendidikan} · {s.statusSekolah}
                     {s.akreditasi ? ` · Akred. ${s.akreditasi}` : ''}
                   </p>
-                  <p className="text-xs text-[#52615B] dark:text-[#96ABA2] truncate">
+                  <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] truncate">
                     {[s.kepalaSekolah && `Kepala: ${s.kepalaSekolah}`, s.kecamatan || s.kabupatenKota]
                       .filter(Boolean)
                       .join(' · ') || s.alamat || '-'}
                   </p>
                   {s.lintang !== undefined && s.bujur !== undefined && (
-                    <div className="flex items-center gap-1 text-[11px] text-[#0F5C4D] dark:text-[#6EE7C8] pt-0.5">
+                    <div className="flex items-center gap-1 text-[11px] text-[#1E40AF] dark:text-[#60A5FA] pt-0.5">
                       <MapPin className="w-3 h-3" />
                       <span>Titik GPS Dapodik tersedia</span>
                     </div>
@@ -236,7 +236,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onStartVisitForSchool(s)}
-                    className="min-h-[40px] px-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[#E7F2EF] dark:bg-[#18332B] text-[#0F5C4D] dark:text-[#6EE7C8] text-xs font-semibold hover:bg-[#d7eae5] dark:hover:bg-[#1F4238] whitespace-nowrap"
+                    className="min-h-[40px] px-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[#EEF3FF] dark:bg-[#162445] text-[#1E40AF] dark:text-[#60A5FA] text-xs font-semibold hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363] whitespace-nowrap"
                   >
                     <ClipboardPlus className="w-3.5 h-3.5" />
                     <span>Kunjungi</span>
@@ -244,7 +244,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => onEditSchool(s)}
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-[#52615B] dark:text-[#96ABA2] hover:text-[#12201A] dark:hover:text-white"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white"
                     aria-label="Edit satuan"
                   >
                     <Pencil className="w-4 h-4" />
@@ -264,7 +264,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setConfirmDeleteId(s.id)}
-                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-[#52615B] dark:text-[#96ABA2] hover:text-[#B91C1C] dark:hover:text-[#F87171]"
+                      className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#B91C1C] dark:hover:text-[#F87171]"
                       aria-label="Hapus satuan"
                     >
                       <Trash2 className="w-4 h-4" />

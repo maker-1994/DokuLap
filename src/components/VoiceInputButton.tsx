@@ -161,7 +161,7 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
         className={`min-h-[38px] min-w-[38px] inline-flex items-center justify-center rounded-lg border transition-colors shrink-0 ${
           listening
             ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
-            : 'border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-[#0F5C4D] dark:text-[#6EE7C8] hover:bg-[#E7F2EF] dark:hover:bg-[#18332B]'
+            : 'border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#EEF3FF] dark:hover:bg-[#162445]'
         } ${!supported ? 'opacity-50' : ''}`}
       >
         {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -177,7 +177,7 @@ export const VoiceInputButton: React.FC<VoiceInputButtonProps> = ({
         className={`min-h-[34px] px-2.5 inline-flex items-center gap-1.5 rounded-lg border text-xs font-semibold transition-colors whitespace-nowrap shrink-0 ${
           listening
             ? 'border-[#B91C1C] bg-[#B91C1C] text-white'
-            : 'border-[#0F5C4D]/25 dark:border-[#6EE7C8]/30 bg-[#E7F2EF] dark:bg-[#18332B] text-[#0F5C4D] dark:text-[#6EE7C8] hover:bg-[#d7eae5] dark:hover:bg-[#1F4238]'
+            : 'border-[#1E40AF]/25 dark:border-[#60A5FA]/30 bg-[#EEF3FF] dark:bg-[#162445] text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363]'
         } ${!supported ? 'opacity-55' : ''}`}
       >
         {listening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}

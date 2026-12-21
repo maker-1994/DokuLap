@@ -32,10 +32,11 @@ interface SettingsViewProps {
 }
 
 const ACCENT_PRESETS = [
-  { label: 'Emerald', hex: '#0F5C4D' },
+  { label: 'Biru Royal', hex: '#1E40AF' },
+  { label: 'Oranye', hex: '#EA580C' },
   { label: 'Navy', hex: '#1E3A5F' },
   { label: 'Hitam Dinas', hex: '#1F2937' },
-  { label: 'Maroon', hex: '#7F1D1D' },
+  { label: 'Emerald', hex: '#0F5C4D' },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({
@@ -178,20 +179,20 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   };
 
   const cardCls =
-    'rounded-3xl bg-white dark:bg-[#0F1815] border border-[#E1E8E4] dark:border-[#1B2923] p-5 sm:p-6';
+    'rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6';
   const inputCls =
-    'w-full min-h-[44px] rounded-xl border border-[#D8E2DD] dark:border-[#24362F] bg-white dark:bg-[#0B1210] px-3.5 text-sm text-[#12201A] dark:text-[#EBF2EE] placeholder:text-[#8A9892] dark:placeholder:text-[#5F756C] focus:outline-none focus:border-[#0F5C4D] dark:focus:border-[#6EE7C8] focus:ring-2 focus:ring-[#0F5C4D]/15 disabled:opacity-50';
-  const labelCls = 'block text-xs font-semibold text-[#52615B] dark:text-[#96ABA2] mb-1.5';
+    'w-full min-h-[44px] rounded-xl border border-[#D6DFEE] dark:border-[#243554] bg-white dark:bg-[#080D1B] px-3.5 text-sm text-[#0F172A] dark:text-[#EEF2F9] placeholder:text-[#94A3B8] dark:placeholder:text-[#64748B] focus:outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#1E40AF]/15 disabled:opacity-50';
+  const labelCls = 'block text-xs font-semibold text-[#4E5D78] dark:text-[#94A3B8] mb-1.5';
 
   const fmt = form.pdfFormat;
 
   return (
     <div className="space-y-5 max-w-3xl">
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#12201A] dark:text-white">
+        <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A] dark:text-white">
           Pengaturan & Format Dinas
         </h1>
-        <p className="text-sm text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+        <p className="text-sm text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">
           Sesuaikan tampilan, kop surat, nomor surat, logo perangkat daerah, serta cadangan offline.
         </p>
       </div>
@@ -199,15 +200,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Appearance, Offline & Install card */}
       <section className={`${cardCls} flex flex-col sm:flex-row sm:items-center justify-between gap-4`}>
         <div className="space-y-1">
-          <p className="text-sm font-bold text-[#12201A] dark:text-white flex items-center gap-2">
+          <p className="text-sm font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
             {isOnline ? (
-              <Wifi className="w-4 h-4 text-[#0F5C4D] dark:text-[#6EE7C8]" />
+              <Wifi className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
             ) : (
-              <WifiOff className="w-4 h-4 text-[#B45309] dark:text-[#FBBF24]" />
+              <WifiOff className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C]" />
             )}
             <span>{isOnline ? 'Terhubung ke jaringan' : 'Mode Offline Aktif'}</span>
           </p>
-          <p className="text-xs text-[#52615B] dark:text-[#96ABA2] flex items-center gap-1.5 tabular-nums">
+          <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] flex items-center gap-1.5 tabular-nums">
             <HardDrive className="w-3.5 h-3.5" />
             {storageInfo
               ? `Penyimpanan lokal: ${storageInfo.usageMB} MB dari ~${storageInfo.quotaMB} MB`
@@ -225,10 +226,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <section className={`${cardCls} space-y-4`}>
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+              <h2 className="text-sm font-bold text-[#0F172A] dark:text-white">
                 Kop Surat & Logo Perangkat Daerah
               </h2>
-              <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+              <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">
                 Urutan kop: Alamat → No. Telepon → Laman & Email (1 baris) dengan 1 garis tegas.
               </p>
             </div>
@@ -237,7 +238,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 onClick={handlePreviewPDF}
                 disabled={previewBusy}
-                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#E7F2EF] dark:bg-[#18332B] text-[#0F5C4D] dark:text-[#6EE7C8] text-xs font-semibold hover:bg-[#d7eae5] dark:hover:bg-[#1F4238] whitespace-nowrap"
+                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#EEF3FF] dark:bg-[#162445] text-[#1E40AF] dark:text-[#60A5FA] text-xs font-semibold hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363] whitespace-nowrap"
               >
                 {previewBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
                 <span>Pratinjau PDF</span>
@@ -246,7 +247,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 onClick={handleDownloadSample}
                 disabled={previewBusy}
-                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-[#12201A] dark:text-[#EBF2EE] text-xs font-medium hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] whitespace-nowrap"
+                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-[#0F172A] dark:text-[#EEF2F9] text-xs font-medium hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] whitespace-nowrap"
               >
                 <FileDown className="w-3.5 h-3.5" />
                 <span>Contoh</span>
@@ -255,8 +256,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Logo Upload Box */}
-          <div className="rounded-xl bg-[#F5F7F6] dark:bg-[#0D1613] border border-[#DFE6E2] dark:border-[#1F2E28] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
-            <div className="w-20 h-20 rounded-xl border border-dashed border-[#B7C6BF] dark:border-[#30473F] bg-white flex items-center justify-center overflow-hidden shrink-0">
+          <div className="rounded-xl bg-[#F4F6FB] dark:bg-[#0B1222] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 flex flex-col sm:flex-row sm:items-center gap-4">
+            <div className="w-20 h-20 rounded-xl border border-dashed border-[#B6C4DC] dark:border-[#334A73] bg-white flex items-center justify-center overflow-hidden shrink-0">
               {fmt.logoDataUrl ? (
                 <img
                   src={fmt.logoDataUrl}
@@ -264,7 +265,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   className="max-w-full max-h-full object-contain p-1"
                 />
               ) : (
-                <span className="text-[11px] text-[#8A9892] text-center px-1">Belum ada logo</span>
+                <span className="text-[11px] text-[#94A3B8] text-center px-1">Belum ada logo</span>
               )}
             </div>
             <div className="flex-1 space-y-2.5 min-w-0">
@@ -279,7 +280,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="min-h-[40px] px-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[#0F5C4D] dark:bg-[#15806B] text-white text-xs font-semibold hover:bg-[#0B463B] whitespace-nowrap"
+                  className="min-h-[40px] px-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[#1E40AF] dark:bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#173082] whitespace-nowrap"
                 >
                   <ImagePlus className="w-4 h-4" />
                   <span>{fmt.logoDataUrl ? 'Ganti Logo' : 'Unggah Logo Daerah'}</span>
@@ -288,14 +289,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   <button
                     type="button"
                     onClick={() => updatePdf('logoDataUrl', undefined)}
-                    className="min-h-[40px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DFE6E2] dark:border-[#2C3E37] bg-white dark:bg-[#141F1B] text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FDF2F2] dark:hover:bg-[#2A1414]"
+                    className="min-h-[40px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#DDE4F0] dark:border-[#2B3F63] bg-white dark:bg-[#131D35] text-xs font-medium text-[#B91C1C] dark:text-[#F87171] hover:bg-[#FDF2F2] dark:hover:bg-[#2A1414]"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Hapus</span>
                   </button>
                 )}
               </div>
-              <div className="flex items-center gap-3 text-xs text-[#52615B] dark:text-[#96ABA2]">
+              <div className="flex items-center gap-3 text-xs text-[#4E5D78] dark:text-[#94A3B8]">
                 <label className="whitespace-nowrap">Lebar Logo di PDF:</label>
                 <input
                   type="range"
@@ -303,9 +304,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   max={30}
                   value={fmt.logoWidthMm}
                   onChange={(e) => updatePdf('logoWidthMm', Number(e.target.value))}
-                  className="flex-1 accent-[#0F5C4D]"
+                  className="flex-1 accent-[#1E40AF]"
                 />
-                <span className="font-mono tabular-nums text-[#12201A] dark:text-white font-semibold w-11 text-right">
+                <span className="font-mono tabular-nums text-[#0F172A] dark:text-white font-semibold w-11 text-right">
                   {fmt.logoWidthMm} mm
                 </span>
               </div>
@@ -392,8 +393,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Live visual miniature Kop Preview */}
-          <div className="rounded-xl bg-white border border-[#DFE6E2] p-4 text-[#12201A]">
-            <p className="text-[10px] font-medium text-[#6B7A74] mb-2">
+          <div className="rounded-xl bg-white border border-[#DDE4F0] p-4 text-[#0F172A]">
+            <p className="text-[10px] font-medium text-[#64748B] mb-2">
               Contoh Susunan Kop Surat (1 garis tegas):
             </p>
             <div className={`flex items-center gap-3 ${fmt.perataanKop === 'center' ? 'justify-center' : 'justify-start'}`}>
@@ -410,14 +411,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   {form.namaInstansi || 'DINAS PENDIDIKAN'}
                 </p>
                 {fmt.subJudulInstansi && (
-                  <p className="text-[9px] font-bold uppercase text-[#12201A]">{fmt.subJudulInstansi}</p>
+                  <p className="text-[9px] font-bold uppercase text-[#0F172A]">{fmt.subJudulInstansi}</p>
                 )}
-                <p className="text-[9px] text-[#414E48] mt-0.5">{form.alamatInstansi || '-'}</p>
+                <p className="text-[9px] text-[#475569] mt-0.5">{form.alamatInstansi || '-'}</p>
                 {form.telpInstansi && (
-                  <p className="text-[9px] text-[#414E48]">Telp. {form.telpInstansi}</p>
+                  <p className="text-[9px] text-[#475569]">Telp. {form.telpInstansi}</p>
                 )}
                 {(form.lamanInstansi || form.emailInstansi) && (
-                  <p className="text-[9px] text-[#414E48]">
+                  <p className="text-[9px] text-[#475569]">
                     {[
                       form.lamanInstansi ? `Laman: ${form.lamanInstansi}` : '',
                       form.emailInstansi ? `Email: ${form.emailInstansi}` : '',
@@ -434,7 +435,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         {/* Format & Tata Letak Laporan PDF Dinas */}
         <section className={`${cardCls} space-y-4`}>
-          <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+          <h2 className="text-sm font-bold text-[#0F172A] dark:text-white">
             Format & Tata Letak Laporan PDF Dinas
           </h2>
 
@@ -450,17 +451,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           {/* Toggle Nomor Surat */}
-          <div className="rounded-xl bg-[#F5F7F6] dark:bg-[#0D1613] border border-[#DFE6E2] dark:border-[#1F2E28] p-3.5 space-y-3">
+          <div className="rounded-xl bg-[#F4F6FB] dark:bg-[#0B1222] border border-[#DDE4F0] dark:border-[#1E2B45] p-3.5 space-y-3">
             <label className="flex items-start gap-3 cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={fmt.tampilkanNomorSurat !== false}
                 onChange={(e) => updatePdf('tampilkanNomorSurat', e.target.checked)}
-                className="mt-0.5 h-5 w-5 accent-[#0F5C4D]"
+                className="mt-0.5 h-5 w-5 accent-[#1E40AF]"
               />
-              <span className="text-sm font-semibold text-[#12201A] dark:text-white">
+              <span className="text-sm font-semibold text-[#0F172A] dark:text-white">
                 Gunakan & tampilkan Nomor Surat pada laporan
-                <span className="block text-xs font-normal text-[#52615B] dark:text-[#96ABA2]">
+                <span className="block text-xs font-normal text-[#4E5D78] dark:text-[#94A3B8]">
                   Matikan jika laporan dinas Anda tidak mencantumkan nomor surat.
                 </span>
               </span>
@@ -527,8 +528,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     onClick={() => updatePdf('warnaAksen', p.hex)}
                     className={`min-h-[38px] px-3 inline-flex items-center gap-2 rounded-lg border text-xs font-semibold transition-colors ${
                       active
-                        ? 'border-[#0F5C4D] dark:border-[#6EE7C8] bg-[#E7F2EF] dark:bg-[#18332B] text-[#12201A] dark:text-white'
-                        : 'border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-[#52615B] dark:text-[#96ABA2]'
+                        ? 'border-[#1E40AF] dark:border-[#60A5FA] bg-[#EEF3FF] dark:bg-[#162445] text-[#0F172A] dark:text-white'
+                        : 'border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#4E5D78] dark:text-[#94A3B8]'
                     }`}
                   >
                     <span className="w-3.5 h-3.5 rounded-sm shrink-0" style={{ backgroundColor: p.hex }} />
@@ -540,7 +541,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="color"
                 value={fmt.warnaAksen}
                 onChange={(e) => updatePdf('warnaAksen', e.target.value)}
-                className="h-[38px] w-12 rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] cursor-pointer p-1"
+                className="h-[38px] w-12 rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] cursor-pointer p-1"
                 title="Pilih warna kustom"
               />
             </div>
@@ -577,10 +578,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           <div className="space-y-2 pt-1">
-            <p className="text-xs font-semibold text-[#52615B] dark:text-[#96ABA2]">
+            <p className="text-xs font-semibold text-[#4E5D78] dark:text-[#94A3B8]">
               Bagian yang Ditampilkan di Laporan
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-[#12201A] dark:text-[#EBF2EE]">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-[#0F172A] dark:text-[#EEF2F9]">
               {(
                 [
                   ['tampilkanGPS', 'Verifikasi GPS'],
@@ -591,13 +592,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               ).map(([key, label]) => (
                 <label
                   key={key}
-                  className="flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#24342E] px-3 py-2.5 cursor-pointer bg-[#F9FBFA] dark:bg-[#0D1613]"
+                  className="flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#243554] px-3 py-2.5 cursor-pointer bg-[#F7F9FC] dark:bg-[#0B1222]"
                 >
                   <input
                     type="checkbox"
                     checked={Boolean(fmt[key])}
                     onChange={(e) => updatePdf(key, e.target.checked)}
-                    className="h-4 w-4 accent-[#0F5C4D]"
+                    className="h-4 w-4 accent-[#1E40AF]"
                   />
                   <span>{label}</span>
                 </label>
@@ -616,12 +617,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
 
           <div className="space-y-2">
-            <label className="flex items-center gap-2.5 cursor-pointer select-none text-sm text-[#12201A] dark:text-[#EBF2EE]">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none text-sm text-[#0F172A] dark:text-[#EEF2F9]">
               <input
                 type="checkbox"
                 checked={fmt.tampilkanTembusan}
                 onChange={(e) => updatePdf('tampilkanTembusan', e.target.checked)}
-                className="h-4 w-4 accent-[#0F5C4D]"
+                className="h-4 w-4 accent-[#1E40AF]"
               />
               <span>Tampilkan daftar Tembusan di bawah tanda tangan</span>
             </label>
@@ -630,7 +631,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 rows={3}
                 value={fmt.isiTembusan}
                 onChange={(e) => updatePdf('isiTembusan', e.target.value)}
-                className="w-full rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#0D1613] px-3.5 py-2.5 text-sm text-[#12201A] dark:text-[#EBF2EE] focus:outline-none focus:border-[#0F5C4D]"
+                className="w-full rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#0B1222] px-3.5 py-2.5 text-sm text-[#0F172A] dark:text-[#EEF2F9] focus:outline-none focus:border-[#1E40AF]"
               />
             )}
           </div>
@@ -639,10 +640,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {/* Inspector default profile */}
         <section className={`${cardCls} space-y-4`}>
           <div>
-            <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+            <h2 className="text-sm font-bold text-[#0F172A] dark:text-white">
               Profil Petugas Kunjungan
             </h2>
-            <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+            <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">
               Otomatis mengisi nama, NIP, jabatan, dan tanda tangan pada kunjungan baru.
             </p>
           </div>
@@ -696,12 +697,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </div>
           </div>
 
-          <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27] space-y-3.5">
+          <div className="pt-2 border-t border-[#E9EEF7] dark:border-[#1E2B45] space-y-3.5">
             <div>
-              <p className="text-xs font-bold text-[#12201A] dark:text-white">
+              <p className="text-xs font-bold text-[#0F172A] dark:text-white">
                 Dasar Kegiatan / Kunjungan Default (Opsional)
               </p>
-              <p className="text-xs text-[#6B7A74] dark:text-[#89A096] mt-0.5">
+              <p className="text-xs text-[#64748B] dark:text-[#8A9BB8] mt-0.5">
                 Otomatis terisi sebagai poin pertama (Bagian A) saat membuat laporan kunjungan baru.
               </p>
             </div>
@@ -732,17 +733,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               type="checkbox"
               checked={form.watermarkFoto}
               onChange={(e) => setForm({ ...form, watermarkFoto: e.target.checked })}
-              className="mt-0.5 h-5 w-5 accent-[#0F5C4D]"
+              className="mt-0.5 h-5 w-5 accent-[#1E40AF]"
             />
-            <span className="text-sm text-[#12201A] dark:text-[#EBF2EE]">
+            <span className="text-sm text-[#0F172A] dark:text-[#EEF2F9]">
               Sematkan watermark waktu, nama satuan & titik GPS pada foto
-              <span className="block text-xs text-[#52615B] dark:text-[#96ABA2]">
+              <span className="block text-xs text-[#4E5D78] dark:text-[#94A3B8]">
                 Membantu keaslian bukti dokumentasi saat dicetak ke laporan PDF.
               </span>
             </span>
           </label>
 
-          <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
+          <div className="pt-2 border-t border-[#E9EEF7] dark:border-[#1E2B45]">
             <SignaturePad
               label="Tanda Tangan Default Petugas"
               sublabel="Digunakan otomatis setiap membuat laporan baru"
@@ -755,7 +756,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <button
           type="submit"
           disabled={saving}
-          className="w-full sm:w-auto min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B] disabled:opacity-60 transition-colors shadow-sm"
+          className="w-full sm:w-auto min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] disabled:opacity-60 transition-colors shadow-sm"
         >
           <Save className="w-4 h-4" />
           <span>{saving ? 'Menyimpan...' : 'Simpan Semua Pengaturan'}</span>
@@ -765,10 +766,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Backup & restore */}
       <section className={`${cardCls} space-y-3.5`}>
         <div>
-          <h2 className="text-sm font-bold text-[#12201A] dark:text-white">
+          <h2 className="text-sm font-bold text-[#0F172A] dark:text-white">
             Cadangkan & Pulihkan Data
           </h2>
-          <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+          <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">
             Ekspor seluruh data satuan PAUD &amp; Nonformal, riwayat kunjungan, foto, logo dinas, dan tanda tangan ke satu file JSON.
           </p>
         </div>
@@ -779,9 +780,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               await exportFullBackup();
               onNotify('success', 'File cadangan data DokuLap berhasil diunduh.');
             }}
-            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-semibold text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26]"
+            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847]"
           >
-            <Download className="w-4 h-4 text-[#0F5C4D] dark:text-[#6EE7C8]" />
+            <Download className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
             <span>Unduh Cadangan (JSON)</span>
           </button>
           <input
@@ -794,9 +795,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <button
             type="button"
             onClick={() => restoreInputRef.current?.click()}
-            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-semibold text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26]"
+            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847]"
           >
-            <Upload className="w-4 h-4 text-[#0F5C4D] dark:text-[#6EE7C8]" />
+            <Upload className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
             <span>Pulihkan Cadangan</span>
           </button>
         </div>
@@ -805,13 +806,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       {/* Live PDF Preview Modal */}
       {previewUrl && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-4xl h-[88vh] bg-white dark:bg-[#121D19] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#DFE6E2] dark:border-[#1F2E28]">
+          <div className="anim-modal-in w-full max-w-4xl h-[88vh] bg-white dark:bg-[#0F172A] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#DDE4F0] dark:border-[#1E2B45]">
               <div>
-                <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+                <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
                   Pratinjau Format Laporan Dinas ({fmt.ukuranKertas.toUpperCase()})
                 </h3>
-                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">
+                <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">
                   Tampilan ini menggunakan pengaturan terbaru sebelum Anda menyimpannya.
                 </p>
               </div>
@@ -821,7 +822,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   URL.revokeObjectURL(previewUrl);
                   setPreviewUrl(null);
                 }}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#52615B] dark:text-[#96ABA2] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26]"
+                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#4E5D78] dark:text-[#94A3B8] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847]"
                 aria-label="Tutup pratinjau"
               >
                 <X className="w-5 h-5" />
@@ -830,7 +831,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <iframe
               src={previewUrl}
               title="Pratinjau PDF Laporan Dinas"
-              className="w-full flex-1 bg-[#E7ECEA]"
+              className="w-full flex-1 bg-[#E6ECF5]"
             />
           </div>
         </div>

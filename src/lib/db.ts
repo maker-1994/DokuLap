@@ -56,7 +56,7 @@ function getDB(): Promise<IDBPDatabase<DokuLapDB>> {
 
 export const DEFAULT_PDF_FORMAT: PDFReportFormat = {
   logoWidthMm: 18,
-  warnaAksen: '#0F5C4D',
+  warnaAksen: '#1E40AF',
   ukuranKertas: 'a4',
   perataanKop: 'center',
   judulLaporan: 'LAPORAN DOKUMENTASI KUNJUNGAN LAPANGAN',

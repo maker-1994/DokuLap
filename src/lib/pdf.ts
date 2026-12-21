@@ -27,7 +27,7 @@ function safeFilePart(str: string): string {
 }
 
 function hexToRgb(hex: string): [number, number, number] {
-  const clean = (hex || '#0F5C4D').replace('#', '').trim();
+  const clean = (hex || '#1E40AF').replace('#', '').trim();
   if (clean.length === 3) {
     const r = parseInt(clean[0] + clean[0], 16);
     const g = parseInt(clean[1] + clean[1], 16);
@@ -40,7 +40,7 @@ function hexToRgb(hex: string): [number, number, number] {
     const b = parseInt(clean.slice(4, 6), 16);
     if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) return [r, g, b];
   }
-  return [15, 92, 77];
+  return [30, 64, 175];
 }
 
 function detectImageFormat(dataUrl: string): 'PNG' | 'JPEG' {
@@ -367,7 +367,7 @@ export async function generateVisitPDF(
       didParseCell(data) {
         if (data.section === 'body' && data.column.index === 2) {
           const val = String(data.cell.raw);
-          if (val === 'Baik') data.cell.styles.textColor = [15, 92, 77];
+          if (val === 'Baik') data.cell.styles.textColor = [30, 64, 175];
           else if (val === 'Perlu Perbaikan') data.cell.styles.textColor = [180, 83, 9];
           else if (val === 'Kritis') data.cell.styles.textColor = [185, 28, 28];
         }

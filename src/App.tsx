@@ -80,7 +80,7 @@ export default function App() {
     window.localStorage.setItem(THEME_STORAGE_KEY, theme);
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute('content', theme === 'dark' ? '#0F1815' : '#0F5C4D');
+      meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#1E40AF');
     }
   }, [theme]);
 
@@ -184,23 +184,27 @@ export default function App() {
   const currentNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen bg-[#F4F7F5] dark:bg-[#090F0D] text-[#12201A] dark:text-[#EBF2EE] flex flex-col lg:flex-row transition-colors duration-200">
+    <div className="min-h-screen bg-[#F4F6FB] dark:bg-[#080D1B] text-[#0F172A] dark:text-[#EEF2F9] flex flex-col lg:flex-row transition-colors duration-200">
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white dark:bg-[#0E1613] border-r border-[#E1E8E4] dark:border-[#1B2923] z-30 transition-colors">
-        <div className="h-16 px-6 flex items-center justify-between border-b border-[#E1E8E4] dark:border-[#1B2923]">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white dark:bg-[#0D1528] border-r border-[#DDE4F0] dark:border-[#1E2B45] z-30 transition-colors">
+        <div className="h-16 px-6 flex items-center justify-between border-b border-[#DDE4F0] dark:border-[#1E2B45]">
           <button
             type="button"
             onClick={() => setActiveTab('beranda')}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0"
+            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 group"
           >
-            <img src="/icon.svg" alt="" className="w-8 h-8 rounded-xl shrink-0 shadow-sm" />
-            <span className="text-lg font-bold tracking-tight text-[#12201A] dark:text-white">
-              DokuLap
+            <img
+              src="/icon.svg"
+              alt=""
+              className="w-8 h-8 rounded-xl shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
+            />
+            <span className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-white">
+              Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
             </span>
           </button>
         </div>
 
-        <nav className="flex-1 p-3.5 space-y-1">
+        <nav className="flex-1 p-3.5 space-y-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -216,49 +220,49 @@ export default function App() {
                     window.scrollTo({ top: 0 });
                   }
                 }}
-                className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all duration-150 whitespace-nowrap ${
+                className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all duration-150 whitespace-nowrap active:scale-[0.98] ${
                   active
-                    ? 'bg-[#0F5C4D] dark:bg-[#16332A] text-white dark:text-[#6EE7C8] shadow-sm'
-                    : 'text-[#52615B] dark:text-[#93A9A0] hover:bg-[#F1F5F3] dark:hover:bg-[#14201C] hover:text-[#12201A] dark:hover:text-white'
+                    ? 'bg-gradient-to-r from-[#1E40AF] to-[#2563EB] dark:from-[#1D4ED8] dark:to-[#EA580C]/85 text-white shadow-sm'
+                    : 'text-[#4E5D78] dark:text-[#94A3B8] hover:bg-[#EEF3FF] dark:hover:bg-[#152038] hover:text-[#1E40AF] dark:hover:text-[#93C5FD]'
                 }`}
               >
-                <Icon className="w-[18px] h-[18px] shrink-0" />
+                <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#FED7AA]' : ''}`} />
                 <span>{item.id === 'kunjungan' ? 'Kunjungan Baru' : item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#E1E8E4] dark:border-[#1B2923] space-y-3">
+        <div className="p-4 border-t border-[#DDE4F0] dark:border-[#1E2B45] space-y-3">
           {!isOnline && (
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#B45309] dark:text-[#FBBF24]">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#EA580C] dark:text-[#FB923C]">
               <WifiOff className="w-4 h-4 shrink-0" />
               <span>Mode Offline Aktif</span>
             </div>
           )}
           <PWAInstallButton variant="card" />
-          <p className="text-[11px] text-[#6B7A74] dark:text-[#789087] leading-relaxed">
+          <p className="text-[11px] text-[#64748B] dark:text-[#7C8DA8] leading-relaxed">
             PAUD &amp; Nonformal · Penyimpanan lokal offline siap digunakan di lapangan.
           </p>
         </div>
       </aside>
 
       {/* Mobile Compact Top Header (56px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 px-4 bg-white/92 dark:bg-[#0E1613]/92 backdrop-blur-md border-b border-[#E1E8E4] dark:border-[#1B2923] flex items-center justify-between gap-3 transition-colors">
+      <header className="lg:hidden sticky top-0 z-30 h-14 px-4 bg-white/92 dark:bg-[#0D1528]/92 backdrop-blur-md border-b border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-between gap-3 transition-colors">
         <button
           type="button"
           onClick={() => setActiveTab('beranda')}
           className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
         >
           <img src="/icon.svg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
-          <span className="text-base font-bold tracking-tight text-[#12201A] dark:text-white">
-            DokuLap
+          <span className="text-base font-bold tracking-tight text-[#0F172A] dark:text-white">
+            Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
           </span>
         </button>
 
         <div className="flex items-center gap-2 shrink-0">
           {!isOnline && (
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#B45309] dark:text-[#FBBF24] whitespace-nowrap">
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#EA580C] dark:text-[#FB923C] whitespace-nowrap">
               <WifiOff className="w-3.5 h-3.5" />
               Offline
             </span>
@@ -271,13 +275,13 @@ export default function App() {
       {/* Main Content + Desktop Top Bar + Animated Footer */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-[calc(100vh-56px)] lg:min-h-screen pb-20 lg:pb-0">
         {/* Clean Desktop Top Bar */}
-        <header className="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between gap-8 bg-[#F4F7F5]/85 dark:bg-[#090F0D]/85 backdrop-blur-md border-b border-[#E1E8E4]/80 dark:border-[#1B2923]/80">
+        <header className="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between gap-8 bg-[#F4F6FB]/85 dark:bg-[#080D1B]/85 backdrop-blur-md border-b border-[#DDE4F0]/80 dark:border-[#1E2B45]/80">
           <div className="flex items-center gap-2 text-sm min-w-0">
-            <span className="text-[#6B7A74] dark:text-[#7E948B] font-medium whitespace-nowrap">
+            <span className="text-[#1E40AF] dark:text-[#60A5FA] font-semibold whitespace-nowrap">
               DokuLap
             </span>
-            <span aria-hidden="true" className="text-[#B5C2BC] dark:text-[#33463E]">/</span>
-            <span className="font-semibold text-[#12201A] dark:text-white truncate">
+            <span aria-hidden="true" className="text-[#EA580C] dark:text-[#FB923C] font-bold">/</span>
+            <span className="font-semibold text-[#0F172A] dark:text-white truncate">
               {currentNav.title}
             </span>
           </div>
@@ -288,7 +292,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => startNewVisit()}
-                className="min-h-[40px] px-4 inline-flex items-center gap-1.5 rounded-full bg-[#0F5C4D] dark:bg-[#14806A] text-white text-xs font-semibold hover:bg-[#0B463B] dark:hover:bg-[#106B58] transition-colors whitespace-nowrap shrink-0 shadow-xs"
+                className="anim-btn-sheen min-h-[40px] px-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316] text-white text-xs font-semibold hover:from-[#C2410C] hover:to-[#EA580C] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 shadow-sm"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Kunjungan Baru</span>
@@ -299,90 +303,94 @@ export default function App() {
 
         <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
           {loading ? (
-            <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-[#52615B] dark:text-[#96ABA2]">
-              <Loader2 className="w-7 h-7 animate-spin text-[#0F5C4D] dark:text-[#6EE7C8]" />
+            <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3 text-[#4E5D78] dark:text-[#94A3B8]">
+              <Loader2 className="w-7 h-7 animate-spin text-[#1E40AF] dark:text-[#FB923C]" />
               <p className="text-sm font-medium">Memuat data offline...</p>
             </div>
-          ) : activeTab === 'beranda' ? (
-            <HomeView
-              schools={schools}
-              visits={visits}
-              inspectorName={settings.namaPetugas}
-              onStartVisit={(type) => startNewVisit(type)}
-              onOpenSchools={() => setActiveTab('sekolah')}
-              onOpenHistory={() => setActiveTab('riwayat')}
-              onSelectVisit={setSelectedVisit}
-            />
-          ) : activeTab === 'kunjungan' ? (
-            <VisitFormView
-              key={formKey}
-              schools={schools}
-              settings={settings}
-              editingVisit={editingVisit}
-              presetType={presetVisitType}
-              presetSchool={presetSchool}
-              onSaveVisit={handleSaveVisit}
-              onOpenAddSchool={() => {
-                setEditingSchool(null);
-                setSchoolModalOpen(true);
-              }}
-              onCancel={() => {
-                setEditingVisit(null);
-                setActiveTab('beranda');
-              }}
-              onNotify={notify}
-            />
-          ) : activeTab === 'riwayat' ? (
-            <HistoryView
-              visits={visits}
-              settings={settings}
-              onSelectVisit={setSelectedVisit}
-              onStartVisit={() => startNewVisit()}
-              onNotify={notify}
-            />
-          ) : activeTab === 'sekolah' ? (
-            <SchoolsView
-              schools={schools}
-              onBulkImport={handleBulkImportSchools}
-              onAddSchool={() => {
-                setEditingSchool(null);
-                setSchoolModalOpen(true);
-              }}
-              onEditSchool={(s) => {
-                setEditingSchool(s);
-                setSchoolModalOpen(true);
-              }}
-              onDeleteSchool={handleDeleteSchool}
-              onStartVisitForSchool={(s) => startNewVisit(undefined, s)}
-              onNotify={notify}
-            />
           ) : (
-            <SettingsView
-              settings={settings}
-              theme={theme}
-              onToggleTheme={toggleTheme}
-              onSaveSettings={handleSaveSettings}
-              onAfterRestore={loadAll}
-              onNotify={notify}
-            />
+            <div key={activeTab} className="anim-tab-enter">
+              {activeTab === 'beranda' ? (
+                <HomeView
+                  schools={schools}
+                  visits={visits}
+                  inspectorName={settings.namaPetugas}
+                  onStartVisit={(type) => startNewVisit(type)}
+                  onOpenSchools={() => setActiveTab('sekolah')}
+                  onOpenHistory={() => setActiveTab('riwayat')}
+                  onSelectVisit={setSelectedVisit}
+                />
+              ) : activeTab === 'kunjungan' ? (
+                <VisitFormView
+                  key={formKey}
+                  schools={schools}
+                  settings={settings}
+                  editingVisit={editingVisit}
+                  presetType={presetVisitType}
+                  presetSchool={presetSchool}
+                  onSaveVisit={handleSaveVisit}
+                  onOpenAddSchool={() => {
+                    setEditingSchool(null);
+                    setSchoolModalOpen(true);
+                  }}
+                  onCancel={() => {
+                    setEditingVisit(null);
+                    setActiveTab('beranda');
+                  }}
+                  onNotify={notify}
+                />
+              ) : activeTab === 'riwayat' ? (
+                <HistoryView
+                  visits={visits}
+                  settings={settings}
+                  onSelectVisit={setSelectedVisit}
+                  onStartVisit={() => startNewVisit()}
+                  onNotify={notify}
+                />
+              ) : activeTab === 'sekolah' ? (
+                <SchoolsView
+                  schools={schools}
+                  onBulkImport={handleBulkImportSchools}
+                  onAddSchool={() => {
+                    setEditingSchool(null);
+                    setSchoolModalOpen(true);
+                  }}
+                  onEditSchool={(s) => {
+                    setEditingSchool(s);
+                    setSchoolModalOpen(true);
+                  }}
+                  onDeleteSchool={handleDeleteSchool}
+                  onStartVisitForSchool={(s) => startNewVisit(undefined, s)}
+                  onNotify={notify}
+                />
+              ) : (
+                <SettingsView
+                  settings={settings}
+                  theme={theme}
+                  onToggleTheme={toggleTheme}
+                  onSaveSettings={handleSaveSettings}
+                  onAfterRestore={loadAll}
+                  onNotify={notify}
+                />
+              )}
+            </div>
           )}
         </main>
 
         {/* Application Footer with periodic H/V flip texts */}
-        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-[#E1E8E4] dark:border-[#1B2923] flex items-center justify-between gap-4 text-xs text-[#52615B] dark:text-[#96ABA2]">
-          <span className="footer-flip-hv font-semibold tracking-wide text-[#0F5C4D] dark:text-[#6EE7C8] whitespace-nowrap">
+        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-between gap-4 text-xs">
+          <span className="footer-flip-hv font-semibold tracking-wide text-[#1E40AF] dark:text-[#60A5FA] whitespace-nowrap">
             Urip iku urup
           </span>
-          <span className="footer-flip-hv-delayed font-semibold tracking-wide text-[#52615B] dark:text-[#A8BCB3] whitespace-nowrap">
+          <span className="footer-flip-hv-delayed font-semibold tracking-wide text-[#EA580C] dark:text-[#FB923C] whitespace-nowrap">
             Figuran Only
           </span>
         </footer>
       </div>
 
-      {/* Mobile Bottom Tab Bar with elevated center CTA */}
+      {/* Mobile Bottom Tab Bar with elevated Royal Blue → Orange center CTA */}
       <nav
         aria-label="Navigasi utama"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0E1613]/95 backdrop-blur-md border-t border-[#E1E8E4] dark:border-[#1B2923] pb-safe transition-colors"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#0D1528]/95 backdrop-blur-md border-t border-[#DDE4F0] dark:border-[#1E2B45] pb-safe transition-colors"
       >
         <div className="grid grid-cols-5 h-16 items-center px-1">
           {NAV_ITEMS.map((item) => {
@@ -402,10 +410,8 @@ export default function App() {
                   className="flex flex-col items-center justify-center gap-0.5 min-h-[44px]"
                 >
                   <span
-                    className={`w-11 h-11 -mt-4 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-95 ring-4 ring-white dark:ring-[#0E1613] ${
-                      active
-                        ? 'bg-[#0B463B] dark:bg-[#10B981] text-white'
-                        : 'bg-[#0F5C4D] dark:bg-[#147A66] text-white'
+                    className={`anim-fab-float w-11 h-11 -mt-4 rounded-full flex items-center justify-center shadow-lg transition-transform active:scale-90 ring-4 ring-white dark:ring-[#0D1528] bg-gradient-to-br from-[#1E40AF] via-[#2563EB] to-[#EA580C] text-white ${
+                      active ? 'scale-105' : ''
                     }`}
                   >
                     <Icon className="w-5 h-5" />
@@ -413,8 +419,8 @@ export default function App() {
                   <span
                     className={`text-[10px] tracking-tight whitespace-nowrap ${
                       active
-                        ? 'font-bold text-[#0F5C4D] dark:text-[#6EE7C8]'
-                        : 'font-medium text-[#52615B] dark:text-[#96ABA2]'
+                        ? 'font-bold text-[#EA580C] dark:text-[#FB923C]'
+                        : 'font-medium text-[#4E5D78] dark:text-[#94A3B8]'
                     }`}
                   >
                     {item.label}
@@ -431,10 +437,10 @@ export default function App() {
                   setActiveTab(item.id);
                   window.scrollTo({ top: 0 });
                 }}
-                className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-colors ${
+                className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 ${
                   active
-                    ? 'text-[#0F5C4D] dark:text-[#6EE7C8]'
-                    : 'text-[#52615B] dark:text-[#96ABA2]'
+                    ? 'text-[#1E40AF] dark:text-[#60A5FA]'
+                    : 'text-[#4E5D78] dark:text-[#94A3B8]'
                 }`}
               >
                 <Icon className="w-[21px] h-[21px]" />

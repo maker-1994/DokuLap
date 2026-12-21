@@ -68,32 +68,32 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
   };
 
   const statusTone = (status: string) => {
-    if (status === 'Baik') return 'text-[#0F5C4D] dark:text-[#6EE7C8] font-semibold';
-    if (status === 'Perlu Perbaikan') return 'text-[#B45309] dark:text-[#FBBF24] font-semibold';
+    if (status === 'Baik') return 'text-[#1E40AF] dark:text-[#60A5FA] font-semibold';
+    if (status === 'Perlu Perbaikan') return 'text-[#EA580C] dark:text-[#FB923C] font-semibold';
     if (status === 'Kritis') return 'text-[#B91C1C] dark:text-[#F87171] font-semibold';
-    return 'text-[#52615B] dark:text-[#96ABA2]';
+    return 'text-[#4E5D78] dark:text-[#94A3B8]';
   };
 
   return (
     <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-      <div className="w-full max-w-3xl max-h-[92vh] bg-[#F4F7F5] dark:bg-[#090F0D] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
-        <div className="flex items-start justify-between gap-3 px-5 py-4 bg-white dark:bg-[#0F1815] border-b border-[#E1E8E4] dark:border-[#1B2923]">
+      <div className="anim-modal-in w-full max-w-3xl max-h-[92vh] bg-[#F4F6FB] dark:bg-[#080D1B] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
+        <div className="flex items-start justify-between gap-3 px-5 py-4 bg-white dark:bg-[#0F172A] border-b border-[#DDE4F0] dark:border-[#1E2B45]">
           <div className="min-w-0">
-            <p className="text-xs font-mono text-[#52615B] dark:text-[#96ABA2] tabular-nums">
+            <p className="text-xs font-mono text-[#4E5D78] dark:text-[#94A3B8] tabular-nums">
               {useReportNumber && visit.nomorLaporan ? `${visit.nomorLaporan} · ` : ''}
               {visit.status === 'selesai' ? 'Selesai' : 'Draft'}
             </p>
-            <h2 className="text-base sm:text-lg font-bold text-[#12201A] dark:text-white truncate mt-0.5">
+            <h2 className="text-base sm:text-lg font-bold text-[#0F172A] dark:text-white truncate mt-0.5">
               {visit.schoolSnapshot.nama}
             </h2>
-            <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5">
+            <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">
               {jenisLabel} · {formatIndonesianDate(visit.tanggalKunjungan)} · {visit.waktuKunjungan}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#52615B] dark:text-[#96ABA2] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] shrink-0"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#4E5D78] dark:text-[#94A3B8] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] shrink-0"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
@@ -106,7 +106,7 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
               type="button"
               onClick={handleDownloadPDF}
               disabled={pdfBusy !== null}
-              className="min-h-[46px] px-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B] disabled:opacity-60 transition-colors"
+              className="anim-btn-sheen min-h-[46px] px-4 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] disabled:opacity-60 transition-colors"
             >
               {pdfBusy === 'download' ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
               <span>Unduh PDF</span>
@@ -115,59 +115,59 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
               type="button"
               onClick={handleSharePDF}
               disabled={pdfBusy !== null}
-              className="min-h-[46px] px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-[#12201A] dark:text-[#EBF2EE] text-sm font-semibold hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] disabled:opacity-60 transition-colors"
+              className="min-h-[46px] px-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#0F172A] dark:text-[#EEF2F9] text-sm font-semibold hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] disabled:opacity-60 transition-colors"
             >
               {pdfBusy === 'share' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
               <span>Bagikan PDF</span>
             </button>
           </div>
 
-          <section className="rounded-2xl bg-white dark:bg-[#0F1815] border border-[#E1E8E4] dark:border-[#1B2923] p-4 space-y-2.5">
-            <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+          <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-2.5">
+            <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
               Dasar Kegiatan / Kunjungan
             </h3>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
               <div>
-                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Sub Kegiatan</dt>
-                <dd className="font-medium text-[#12201A] dark:text-white mt-0.5">
+                <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Sub Kegiatan</dt>
+                <dd className="font-medium text-[#0F172A] dark:text-white mt-0.5">
                   {visit.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Nomor Surat Tugas</dt>
-                <dd className="font-medium text-[#12201A] dark:text-white font-mono text-xs tabular-nums mt-0.5">
+                <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Nomor Surat Tugas</dt>
+                <dd className="font-medium text-[#0F172A] dark:text-white font-mono text-xs tabular-nums mt-0.5">
                   {visit.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-'}
                 </dd>
               </div>
             </dl>
           </section>
 
-          <section className="rounded-2xl bg-white dark:bg-[#0F1815] border border-[#E1E8E4] dark:border-[#1B2923] p-4 space-y-3">
-            <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+          <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-3">
+            <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
               Identitas & Verifikasi Lokasi
             </h3>
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
               <div>
-                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">NPSN / Jenjang</dt>
-                <dd className="font-medium text-[#12201A] dark:text-white font-mono tabular-nums">
+                <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">NPSN / Jenjang</dt>
+                <dd className="font-medium text-[#0F172A] dark:text-white font-mono tabular-nums">
                   {visit.schoolSnapshot.npsn} · {visit.schoolSnapshot.bentukPendidikan} ({visit.schoolSnapshot.statusSekolah})
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Kepala Satuan</dt>
-                <dd className="font-medium text-[#12201A] dark:text-white">
+                <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Kepala Satuan</dt>
+                <dd className="font-medium text-[#0F172A] dark:text-white">
                   {visit.kepalaSekolahNama || '-'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Petugas Kunjungan</dt>
-                <dd className="font-medium text-[#12201A] dark:text-white">
+                <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Petugas Kunjungan</dt>
+                <dd className="font-medium text-[#0F172A] dark:text-white">
                   {visit.namaPetugas || '-'}
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-[#52615B] dark:text-[#96ABA2]">Koordinat GPS</dt>
-                <dd className="font-medium text-[#12201A] dark:text-white font-mono text-xs tabular-nums flex items-center gap-2 flex-wrap">
+                <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Koordinat GPS</dt>
+                <dd className="font-medium text-[#0F172A] dark:text-white font-mono text-xs tabular-nums flex items-center gap-2 flex-wrap">
                   {visit.lokasiGPS ? (
                     <>
                       <span>{formatCoords(visit.lokasiGPS.latitude, visit.lokasiGPS.longitude)}</span>
@@ -175,7 +175,7 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
                         href={getGoogleMapsUrl(visit.lokasiGPS.latitude, visit.lokasiGPS.longitude)}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[#0F5C4D] dark:text-[#6EE7C8] hover:underline font-sans"
+                        className="inline-flex items-center gap-1 text-[#1E40AF] dark:text-[#60A5FA] hover:underline font-sans"
                       >
                         Peta
                         <ExternalLink className="w-3 h-3" />
@@ -186,7 +186,7 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
                   )}
                 </dd>
                 {visit.lokasiGPS && (
-                  <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-0.5 tabular-nums">
+                  <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5 tabular-nums">
                     Akurasi ±{visit.lokasiGPS.accuracy} m
                     {visit.lokasiGPS.distanceFromSchoolMeters !== undefined && (
                       <>
@@ -200,33 +200,33 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
               </div>
             </dl>
             {visit.tujuanKunjungan && (
-              <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
-                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Tujuan Kunjungan</p>
-                <p className="text-sm text-[#12201A] dark:text-[#EBF2EE] mt-0.5 leading-relaxed">
+              <div className="pt-2 border-t border-[#E9EEF7] dark:border-[#1E2B45]">
+                <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Tujuan Kunjungan</p>
+                <p className="text-sm text-[#0F172A] dark:text-[#EEF2F9] mt-0.5 leading-relaxed">
                   {visit.tujuanKunjungan}
                 </p>
               </div>
             )}
           </section>
 
-          <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] overflow-hidden">
-            <div className="px-4 py-3 border-b border-[#DFE6E2] dark:border-[#1F2E28]">
-              <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+          <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden">
+            <div className="px-4 py-3 border-b border-[#DDE4F0] dark:border-[#1E2B45]">
+              <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
                 Hasil Evaluasi Lapangan
               </h3>
             </div>
-            <div className="divide-y divide-[#EDF1EF] dark:divide-[#1E2C27]">
+            <div className="divide-y divide-[#E9EEF7] dark:divide-[#1E2B45]">
               {visit.evaluasiItems.map((item, idx) => (
                 <div key={item.id} className="px-4 py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm text-[#12201A] dark:text-[#EBF2EE]">
-                      <span className="text-[#52615B] dark:text-[#96ABA2] tabular-nums mr-1.5">
+                    <p className="text-sm text-[#0F172A] dark:text-[#EEF2F9]">
+                      <span className="text-[#4E5D78] dark:text-[#94A3B8] tabular-nums mr-1.5">
                         {idx + 1}.
                       </span>
                       {item.aspek}
                     </p>
                     {item.catatan && (
-                      <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-1 leading-relaxed">
+                      <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-1 leading-relaxed">
                         {item.catatan}
                       </p>
                     )}
@@ -239,30 +239,30 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
             </div>
           </section>
 
-          <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] p-4 space-y-3">
-            <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+          <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-3">
+            <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
               Catatan & Tindak Lanjut
             </h3>
             <div className="space-y-3 text-sm">
               <div>
-                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Temuan Utama</p>
-                <p className="text-[#12201A] dark:text-[#EBF2EE] mt-0.5 whitespace-pre-wrap leading-relaxed">
+                <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Temuan Utama</p>
+                <p className="text-[#0F172A] dark:text-[#EEF2F9] mt-0.5 whitespace-pre-wrap leading-relaxed">
                   {visit.temuanUtama || '-'}
                 </p>
               </div>
-              <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
-                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Rekomendasi</p>
-                <p className="text-[#12201A] dark:text-[#EBF2EE] mt-0.5 whitespace-pre-wrap leading-relaxed">
+              <div className="pt-2 border-t border-[#E9EEF7] dark:border-[#1E2B45]">
+                <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Rekomendasi</p>
+                <p className="text-[#0F172A] dark:text-[#EEF2F9] mt-0.5 whitespace-pre-wrap leading-relaxed">
                   {visit.rekomendasi || '-'}
                 </p>
               </div>
-              <div className="pt-2 border-t border-[#EDF1EF] dark:border-[#1E2C27]">
-                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">Rencana Tindak Lanjut</p>
-                <p className="text-[#12201A] dark:text-[#EBF2EE] mt-0.5 whitespace-pre-wrap leading-relaxed">
+              <div className="pt-2 border-t border-[#E9EEF7] dark:border-[#1E2B45]">
+                <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Rencana Tindak Lanjut</p>
+                <p className="text-[#0F172A] dark:text-[#EEF2F9] mt-0.5 whitespace-pre-wrap leading-relaxed">
                   {visit.rencanaTindakLanjut || '-'}
                 </p>
                 {visit.targetTindakLanjut && (
-                  <p className="text-xs text-[#52615B] dark:text-[#96ABA2] mt-1">
+                  <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-1">
                     Target selesai: {formatIndonesianDate(visit.targetTindakLanjut)}
                   </p>
                 )}
@@ -271,25 +271,25 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
           </section>
 
           {visit.photos.length > 0 && (
-            <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] p-4 space-y-3">
-              <h3 className="text-sm font-bold text-[#12201A] dark:text-white">
+            <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-3">
+              <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
                 Dokumentasi Foto ({visit.photos.length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {visit.photos.map((p) => (
                   <figure
                     key={p.id}
-                    className="rounded-xl overflow-hidden border border-[#DFE6E2] dark:border-[#1F2E28] bg-[#F5F7F6] dark:bg-[#0D1613]"
+                    className="rounded-xl overflow-hidden border border-[#DDE4F0] dark:border-[#1E2B45] bg-[#F4F6FB] dark:bg-[#0B1222]"
                   >
                     <img
                       src={p.dataUrl}
                       alt={p.caption || p.kategori}
-                      className="w-full h-44 object-cover bg-[#E8EEEC]"
+                      className="w-full h-44 object-cover bg-[#E3EAF6]"
                     />
                     <figcaption className="p-2.5 text-xs">
-                      <p className="font-semibold text-[#12201A] dark:text-white">{p.kategori}</p>
+                      <p className="font-semibold text-[#0F172A] dark:text-white">{p.kategori}</p>
                       {p.caption && (
-                        <p className="text-[#52615B] dark:text-[#96ABA2] mt-0.5">{p.caption}</p>
+                        <p className="text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">{p.caption}</p>
                       )}
                     </figcaption>
                   </figure>
@@ -298,13 +298,13 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
             </section>
           )}
 
-          <section className="rounded-2xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] p-4">
-            <h3 className="text-sm font-bold text-[#12201A] dark:text-white mb-3">
+          <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4">
+            <h3 className="text-sm font-bold text-[#0F172A] dark:text-white mb-3">
               Pengesahan Tanda Tangan Digital
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[#DFE6E2] p-3 text-center bg-white text-[#12201A]">
-                <p className="text-xs text-[#52615B] mb-2">Kepala Satuan Pendidikan</p>
+              <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
+                <p className="text-xs text-[#4E5D78] mb-2">Kepala Satuan Pendidikan</p>
                 {visit.tandaTanganKepsek ? (
                   <img
                     src={visit.tandaTanganKepsek}
@@ -312,19 +312,19 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
                     className="h-20 mx-auto object-contain"
                   />
                 ) : (
-                  <div className="h-20 flex items-center justify-center text-xs text-[#8A9892]">
+                  <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
                     Belum ditandatangani
                   </div>
                 )}
-                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DFE6E2]">
+                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
                   {visit.kepalaSekolahNama || '-'}
                 </p>
-                <p className="text-xs text-[#52615B] font-mono tabular-nums">
+                <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
                   NIP. {visit.kepalaSekolahNip || '-'}
                 </p>
               </div>
-              <div className="rounded-xl border border-[#DFE6E2] p-3 text-center bg-white text-[#12201A]">
-                <p className="text-xs text-[#52615B] mb-2">Petugas Kunjungan</p>
+              <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
+                <p className="text-xs text-[#4E5D78] mb-2">Petugas Kunjungan</p>
                 {visit.tandaTanganPetugas ? (
                   <img
                     src={visit.tandaTanganPetugas}
@@ -332,14 +332,14 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
                     className="h-20 mx-auto object-contain"
                   />
                 ) : (
-                  <div className="h-20 flex items-center justify-center text-xs text-[#8A9892]">
+                  <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
                     Belum ditandatangani
                   </div>
                 )}
-                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DFE6E2]">
+                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
                   {visit.namaPetugas || '-'}
                 </p>
-                <p className="text-xs text-[#52615B] font-mono tabular-nums">
+                <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
                   NIP. {visit.nipPetugas || '-'}
                 </p>
               </div>
@@ -347,7 +347,7 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
           </section>
         </div>
 
-        <div className="flex items-center justify-between gap-2 px-5 py-3.5 bg-white dark:bg-[#121D19] border-t border-[#DFE6E2] dark:border-[#1F2E28] pb-safe">
+        <div className="flex items-center justify-between gap-2 px-5 py-3.5 bg-white dark:bg-[#0F172A] border-t border-[#DDE4F0] dark:border-[#1E2B45] pb-safe">
           {!confirmDelete ? (
             <button
               type="button"
@@ -369,7 +369,7 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
               <button
                 type="button"
                 onClick={() => setConfirmDelete(false)}
-                className="min-h-[42px] px-3 rounded-xl border border-[#DFE6E2] dark:border-[#263831] text-xs font-medium text-[#52615B] dark:text-[#96ABA2]"
+                className="min-h-[42px] px-3 rounded-xl border border-[#DDE4F0] dark:border-[#263859] text-xs font-medium text-[#4E5D78] dark:text-[#94A3B8]"
               >
                 Batal
               </button>
@@ -379,7 +379,7 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
           <button
             type="button"
             onClick={() => onEdit(visit)}
-            className="min-h-[42px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-semibold text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] transition-colors"
+            className="min-h-[42px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] transition-colors"
           >
             <Pencil className="w-4 h-4" />
             <span>Edit Laporan</span>

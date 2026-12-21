@@ -81,23 +81,23 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
   };
 
   const inputCls =
-    'w-full min-h-[44px] rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#0D1613] px-3.5 text-sm text-[#12201A] dark:text-[#EBF2EE] placeholder:text-[#8A9892] focus:outline-none focus:border-[#0F5C4D] dark:focus:border-[#6EE7C8] focus:ring-2 focus:ring-[#0F5C4D]/15';
-  const labelCls = 'block text-xs font-semibold text-[#52615B] dark:text-[#96ABA2] mb-1.5';
+    'w-full min-h-[44px] rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#0B1222] px-3.5 text-sm text-[#0F172A] dark:text-[#EEF2F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1E40AF] dark:focus:border-[#60A5FA] focus:ring-2 focus:ring-[#1E40AF]/15';
+  const labelCls = 'block text-xs font-semibold text-[#4E5D78] dark:text-[#94A3B8] mb-1.5';
 
   return (
     <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-2xl max-h-[92vh] bg-[#F5F7F6] dark:bg-[#0E1714] rounded-t-3xl sm:rounded-2xl flex flex-col shadow-2xl overflow-hidden"
+        className="anim-modal-in w-full max-w-2xl max-h-[92vh] bg-[#F4F6FB] dark:bg-[#0C1426] rounded-t-3xl sm:rounded-2xl flex flex-col shadow-2xl overflow-hidden"
       >
-        <div className="flex items-center justify-between px-5 py-4 bg-white dark:bg-[#121D19] border-b border-[#DFE6E2] dark:border-[#1F2E28]">
-          <h2 className="text-base font-bold text-[#12201A] dark:text-white">
+        <div className="flex items-center justify-between px-5 py-4 bg-white dark:bg-[#0F172A] border-b border-[#DDE4F0] dark:border-[#1E2B45]">
+          <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
             {initial ? 'Ubah Data Satuan Pendidikan' : 'Tambah Satuan Pendidikan'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#52615B] dark:text-[#96ABA2] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26]"
+            className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#4E5D78] dark:text-[#94A3B8] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847]"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />
@@ -246,13 +246,13 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
             </div>
           </div>
 
-          <div className="rounded-xl bg-white dark:bg-[#121D19] border border-[#DFE6E2] dark:border-[#1F2E28] p-4 space-y-3">
+          <div className="rounded-xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-xs font-semibold text-[#12201A] dark:text-white">
+                <p className="text-xs font-semibold text-[#0F172A] dark:text-white">
                   Koordinat Titik Acuan Dapodik (Opsional)
                 </p>
-                <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">
+                <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">
                   Digunakan untuk memverifikasi jarak saat kunjungan.
                 </p>
               </div>
@@ -260,7 +260,7 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
                 type="button"
                 onClick={handleUseMyGPS}
                 disabled={gpsLoading}
-                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#E7F2EF] dark:bg-[#18332B] text-[#0F5C4D] dark:text-[#6EE7C8] text-xs font-semibold hover:bg-[#d7eae5] whitespace-nowrap shrink-0"
+                className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#EEF3FF] dark:bg-[#162445] text-[#1E40AF] dark:text-[#60A5FA] text-xs font-semibold hover:bg-[#DFE9FF] whitespace-nowrap shrink-0"
               >
                 <Crosshair className="w-3.5 h-3.5" />
                 {gpsLoading ? 'Mencari...' : 'Pakai GPS'}
@@ -268,7 +268,7 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs text-[#52615B] dark:text-[#96ABA2] mb-1">
+                <label className="block text-xs text-[#4E5D78] dark:text-[#94A3B8] mb-1">
                   Lintang (Latitude)
                 </label>
                 <input
@@ -280,7 +280,7 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
                 />
               </div>
               <div>
-                <label className="block text-xs text-[#52615B] dark:text-[#96ABA2] mb-1">
+                <label className="block text-xs text-[#4E5D78] dark:text-[#94A3B8] mb-1">
                   Bujur (Longitude)
                 </label>
                 <input
@@ -316,17 +316,17 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
           </div>
         </div>
 
-        <div className="flex items-center justify-end gap-2.5 px-5 py-4 bg-white dark:bg-[#121D19] border-t border-[#DFE6E2] dark:border-[#1F2E28] pb-safe">
+        <div className="flex items-center justify-end gap-2.5 px-5 py-4 bg-white dark:bg-[#0F172A] border-t border-[#DDE4F0] dark:border-[#1E2B45] pb-safe">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-4 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-medium text-[#12201A] dark:text-[#EBF2EE]"
+            className="min-h-[44px] px-4 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-medium text-[#0F172A] dark:text-[#EEF2F9]"
           >
             Batal
           </button>
           <button
             type="submit"
-            className="min-h-[44px] px-5 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B] transition-colors"
+            className="min-h-[44px] px-5 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] transition-colors"
           >
             Simpan Satuan
           </button>

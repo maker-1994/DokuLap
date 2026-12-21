@@ -94,7 +94,7 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
     if (!ctx) return;
 
     const pt = getPoint(e);
-    ctx.strokeStyle = '#13211B';
+    ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = e.pointerType === 'pen' ? 2.2 : 2.6;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -117,7 +117,7 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
   };
 
   return (
-    <div className={`relative w-full ${heightClass} rounded-xl border border-dashed border-[#B7C6BF] bg-white overflow-hidden touch-none select-none`}>
+    <div className={`relative w-full ${heightClass} rounded-xl border border-dashed border-[#B6C4DC] bg-white overflow-hidden touch-none select-none`}>
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-crosshair block touch-none"
@@ -127,7 +127,7 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
         onPointerCancel={handlePointerUp}
       />
       {!value && (
-        <div className="pointer-events-none absolute inset-x-6 bottom-5 border-b border-[#DCE4E0]" />
+        <div className="pointer-events-none absolute inset-x-6 bottom-5 border-b border-[#D6DFEE]" />
       )}
     </div>
   );
@@ -153,14 +153,14 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
     <div className="space-y-2">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-[#12201A] dark:text-white">{label}</p>
-          {sublabel && <p className="text-xs text-[#52615B] dark:text-[#96ABA2] truncate">{sublabel}</p>}
+          <p className="text-sm font-semibold text-[#0F172A] dark:text-white">{label}</p>
+          {sublabel && <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] truncate">{sublabel}</p>}
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <button
             type="button"
             onClick={openModal}
-            className="min-h-[38px] px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-xs font-medium text-[#12201A] dark:text-[#EBF2EE] hover:bg-[#F5F7F6] dark:hover:bg-[#1C2C26] transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[38px] px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-xs font-medium text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] transition-colors whitespace-nowrap shrink-0"
             title="Perbesar area tanda tangan"
           >
             <Maximize2 className="w-3.5 h-3.5" />
@@ -170,7 +170,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
             type="button"
             onClick={() => clearInlineRef.current?.()}
             disabled={!value}
-            className="min-h-[38px] px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#141F1B] text-xs font-medium text-[#52615B] dark:text-[#96ABA2] hover:text-[#B91C1C] dark:hover:text-[#F87171] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            className="min-h-[38px] px-2.5 inline-flex items-center gap-1.5 rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-xs font-medium text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#B91C1C] dark:hover:text-[#F87171] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
           >
             <Eraser className="w-3.5 h-3.5" />
             <span>Hapus</span>
@@ -185,22 +185,22 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
         onClearRef={clearInlineRef}
       />
 
-      <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">
+      <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">
         {value ? 'Tanda tangan telah direkam.' : 'Goreskan tanda tangan di kotak putih di atas menggunakan jari atau stylus.'}
       </p>
 
       {expanded && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl bg-[#F5F7F6] dark:bg-[#121D19] rounded-2xl p-5 shadow-2xl space-y-4">
+          <div className="anim-modal-in w-full max-w-2xl bg-[#F4F6FB] dark:bg-[#0F172A] rounded-2xl p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="text-base font-bold text-[#12201A] dark:text-white">{label}</h3>
-                {sublabel && <p className="text-xs text-[#52615B] dark:text-[#96ABA2]">{sublabel}</p>}
+                <h3 className="text-base font-bold text-[#0F172A] dark:text-white">{label}</h3>
+                {sublabel && <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">{sublabel}</p>}
               </div>
               <button
                 type="button"
                 onClick={() => setExpanded(false)}
-                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[#DFE6E2]/60 dark:hover:bg-[#1C2C26] text-[#12201A] dark:text-white"
+                className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl hover:bg-[#DDE4F0]/60 dark:hover:bg-[#1A2847] text-[#0F172A] dark:text-white"
                 aria-label="Tutup"
               >
                 <X className="w-5 h-5" />
@@ -218,7 +218,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
               <button
                 type="button"
                 onClick={() => clearModalRef.current?.()}
-                className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-medium text-[#52615B] dark:text-[#96ABA2] hover:text-[#B91C1C]"
+                className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-medium text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#B91C1C]"
               >
                 <Eraser className="w-4 h-4" />
                 Bersihkan
@@ -227,14 +227,14 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
                 <button
                   type="button"
                   onClick={() => setExpanded(false)}
-                  className="min-h-[44px] px-4 rounded-xl border border-[#DFE6E2] dark:border-[#263831] bg-white dark:bg-[#16231E] text-sm font-medium text-[#12201A] dark:text-[#EBF2EE]"
+                  className="min-h-[44px] px-4 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-medium text-[#0F172A] dark:text-[#EEF2F9]"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={saveModal}
-                  className="min-h-[44px] px-5 inline-flex items-center gap-2 rounded-xl bg-[#0F5C4D] dark:bg-[#15806B] text-white text-sm font-semibold hover:bg-[#0B463B] transition-colors"
+                  className="min-h-[44px] px-5 inline-flex items-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] transition-colors"
                 >
                   <Check className="w-4 h-4" />
                   Simpan Tanda Tangan
