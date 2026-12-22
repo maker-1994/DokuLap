@@ -21,6 +21,7 @@ import { createSampleVisitForPreview, generateVisitPDF, triggerBlobDownload } fr
 import { SignaturePad } from '../components/SignaturePad';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { CloudSyncCard } from '../components/CloudSyncCard';
 
 interface SettingsViewProps {
   settings: InspectorSettings;
@@ -763,6 +764,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </button>
       </form>
 
+      {/* Cloud Sync (Google Sheets & Drive via Apps Script) */}
+      <CloudSyncCard
+        cardCls={cardCls}
+        inputCls={inputCls}
+        labelCls={labelCls}
+        onAfterSync={onAfterRestore}
+        onNotify={onNotify}
+      />
+
       {/* Backup & restore */}
       <section className={`${cardCls} space-y-3.5`}>
         <div>
@@ -778,7 +788,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             type="button"
             onClick={async () => {
               await exportFullBackup();
-              onNotify('success', 'File cadangan data DokuLap berhasil diunduh.');
+              onNotify('success', 'File cadangan data DiLap-TiSu berhasil diunduh.');
             }}
             className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847]"
           >
@@ -805,7 +815,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
       {/* Live PDF Preview Modal */}
       {previewUrl && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="anim-backdrop-in fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="anim-modal-in w-full max-w-4xl h-[88vh] bg-white dark:bg-[#0F172A] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#DDE4F0] dark:border-[#1E2B45]">
               <div>

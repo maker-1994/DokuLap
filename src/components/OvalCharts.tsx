@@ -82,7 +82,8 @@ export const OvalRingChart: React.FC<OvalRingChartProps> = ({
                 strokeDashoffset={arc.offset}
                 style={{
                   opacity: dimmed ? 0.35 : 1,
-                  transition: 'stroke-width 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease',
+                  filter: isHovered ? `drop-shadow(0 0 8px ${arc.color}66)` : 'none',
+                  transition: 'stroke-width 220ms cubic-bezier(0.16, 1, 0.3, 1), opacity 180ms ease, filter 220ms ease',
                   cursor: 'pointer',
                 }}
                 onMouseEnter={() => setActiveId(arc.id)}
@@ -104,9 +105,9 @@ export const OvalRingChart: React.FC<OvalRingChartProps> = ({
               </span>
             </>
           ) : activeSeg ? (
-            <>
+            <div key={activeSeg.id} className="anim-num-pop flex flex-col items-center">
               <span
-                className="text-2xl font-bold tabular-nums leading-none transition-transform"
+                className="text-2xl font-bold tabular-nums leading-none"
                 style={{ color: activeSeg.color }}
               >
                 {activeSeg.pct}%
@@ -117,16 +118,16 @@ export const OvalRingChart: React.FC<OvalRingChartProps> = ({
               <span className="text-[10px] text-[#64748B] dark:text-[#8A9BB8] tabular-nums mt-0.5">
                 {activeSeg.value} {unit}
               </span>
-            </>
+            </div>
           ) : (
-            <>
+            <div key="center-default" className="anim-num-pop flex flex-col items-center">
               <span className="text-2xl font-bold text-[#0F172A] dark:text-white tabular-nums leading-none">
                 {centerValue}
               </span>
               <span className="text-[11px] font-medium text-[#4E5D78] dark:text-[#94A3B8] leading-tight mt-1">
                 {centerLabel}
               </span>
-            </>
+            </div>
           )}
         </div>
       </div>
@@ -240,7 +241,7 @@ export const OvalHorizontalBarChart: React.FC<OvalHorizontalBarChartProps> = ({
             </div>
             <div className="h-3.5 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] p-0.5 overflow-hidden">
               <div
-                className="anim-bar-x h-full rounded-full relative transition-all duration-500 ease-out"
+                className="anim-bar-x anim-bar-gloss h-full rounded-full relative transition-all duration-500 ease-out"
                 style={fillStyle}
               >
                 {item.value > 0 && (
@@ -357,9 +358,9 @@ export const OvalVerticalBarChart: React.FC<OvalVerticalBarChartProps> = ({ data
                 <div className="w-6 sm:w-8 flex-1 rounded-full bg-[#E8EEF9] dark:bg-[#17233E] p-0.5 flex items-end overflow-hidden transition-transform duration-150 group-hover:scale-105 group-active:scale-95">
                   {d.total > 0 && (
                     <div
-                      className={`anim-bar-y w-full rounded-full relative overflow-hidden transition-all duration-500 ease-out ${
+                      className={`anim-bar-y anim-bar-gloss w-full rounded-full relative overflow-hidden transition-all duration-500 ease-out ${
                         isSelected
-                          ? 'bg-gradient-to-t from-[#1E40AF] via-[#2563EB] to-[#EA580C] shadow-sm'
+                          ? 'bg-gradient-to-t from-[#1E40AF] via-[#2563EB] to-[#EA580C] shadow-md'
                           : 'bg-gradient-to-t from-[#1E40AF]/70 to-[#60A5FA]/80 dark:from-[#1D4ED8]/80 dark:to-[#60A5FA]/70 group-hover:from-[#1E40AF] group-hover:to-[#EA580C]'
                       }`}
                       style={{ height: `${totalHeightPct}%`, animationDelay: `${idx * 55}ms` }}

@@ -313,7 +313,7 @@ export function downloadDapodikTemplate(): void {
   ];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Data Dapodik PAUD & PNF');
-  XLSX.writeFile(wb, 'Template_Dapodik_DokuLap.xlsx');
+  XLSX.writeFile(wb, 'Template_Dapodik_DiLap-TiSu.xlsx');
 }
 
 export function exportVisitsRecapToExcel(visits: VisitRecord[]): void {
@@ -358,5 +358,5 @@ export function exportVisitsRecapToExcel(visits: VisitRecord[]): void {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Rekap Kunjungan');
   const stamp = new Date().toISOString().slice(0, 10);
-  XLSX.writeFile(wb, `Rekap_DokuLap_${stamp}.xlsx`);
+  XLSX.writeFile(wb, `Rekap_DiLap-TiSu_${stamp}.xlsx`);
 }

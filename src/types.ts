@@ -61,6 +61,13 @@ export interface GPSLocation {
   isWithinRadius?: boolean;
 }
 
+export interface CloudArchiveInfo {
+  folderUrl: string;
+  pdfUrl?: string;
+  uploadedPhotos: number;
+  uploadedAt: string;
+}
+
 export interface VisitRecord {
   id: string;
   nomorLaporan: string;
@@ -87,6 +94,7 @@ export interface VisitRecord {
   kepalaSekolahNip: string;
   tandaTanganKepsek?: string; // PNG dataURL
   tandaTanganPetugas?: string; // PNG dataURL
+  cloudArchive?: CloudArchiveInfo;
   status: VisitRecordStatus;
   createdAt: string;
   updatedAt: string;

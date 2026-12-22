@@ -23,7 +23,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   componentDidCatch(error: Error): void {
-    console.error('DokuLap runtime error:', error);
+    console.error('DiLap-TiSu runtime error:', error);
   }
 
   render() {

@@ -190,7 +190,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
       </p>
 
       {expanded && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="anim-backdrop-in fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="anim-modal-in w-full max-w-2xl bg-[#F4F6FB] dark:bg-[#0F172A] rounded-2xl p-5 shadow-2xl space-y-4">
             <div className="flex items-center justify-between gap-4">
               <div>

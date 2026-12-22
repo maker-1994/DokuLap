@@ -316,7 +316,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       for (const file of files) {
         const watermarkLines = settings.watermarkFoto
           ? [
-              selectedSchool ? `${selectedSchool.nama} (${selectedSchool.npsn})` : 'DokuLap',
+              selectedSchool ? `${selectedSchool.nama} (${selectedSchool.npsn})` : 'DiLap-TiSu',
               `${photoKategori} · ${nowStr}`,
               lokasiGPS
                 ? `GPS: ${lokasiGPS.latitude.toFixed(6)}, ${lokasiGPS.longitude.toFixed(6)} (±${lokasiGPS.accuracy}m)`

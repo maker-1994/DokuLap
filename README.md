@@ -1,6 +1,8 @@
-# DokuLap — Dokumentasi Lapangan PAUD & Nonformal
+# DiLap-TiSu — Dokumentasi Lapangan Tiap Sudut
 
 Aplikasi web progresif (PWA) offline-first untuk mendokumentasikan kunjungan lapangan satuan pendidikan **PAUD & Nonformal** (**TK, KB, SPS, TPA, PKBM, SKB**).
+
+Rancangan database lintas perangkat tanpa login Google tersedia di [`RANCANGAN_DATABASE.md`](./RANCANGAN_DATABASE.md), dan panduan setup **Google Sheets + Apps Script + Google Drive** siap pakai ada di [`google-apps-script/PANDUAN_SETUP.md`](./google-apps-script/PANDUAN_SETUP.md).
 
 ## Fitur Utama
 

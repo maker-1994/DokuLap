@@ -573,8 +573,8 @@ export async function generateVisitPDF(
     doc.setTextColor(125, 138, 132);
     const leftFooter =
       fmt.tampilkanNomorSurat !== false && visit.nomorLaporan
-        ? `${fmt.catatanKaki || 'DokuLap'} · ${visit.nomorLaporan}`
-        : `${fmt.catatanKaki || 'DokuLap'}`;
+        ? `${fmt.catatanKaki || 'DiLap-TiSu'} · ${visit.nomorLaporan}`
+        : `${fmt.catatanKaki || 'DiLap-TiSu'}`;
     doc.text(leftFooter, margin, pageHeight - 8);
     doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 8, {
       align: 'right',
@@ -582,7 +582,7 @@ export async function generateVisitPDF(
   }
 
   const blob = doc.output('blob');
-  const filename = `DokuLap_${safeFilePart(s.nama)}_${visit.tanggalKunjungan}.pdf`;
+  const filename = `DiLap-TiSu_${safeFilePart(s.nama)}_${visit.tanggalKunjungan}.pdf`;
   return { blob, filename };
 }
 

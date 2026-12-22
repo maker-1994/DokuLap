@@ -9,9 +9,11 @@ import {
   ClipboardPlus,
   Loader2,
   MapPin,
+  RefreshCw,
 } from 'lucide-react';
 import { JENJANG_OPTIONS, type JenjangPAUD, type School } from '../types';
 import { downloadDapodikTemplate, parseDapodikExcel } from '../lib/excel';
+import { formatSyncTime, isCloudConfigured, loadCloudConfig } from '../lib/cloudSync';
 
 interface SchoolsViewProps {
   schools: School[];
@@ -20,6 +22,8 @@ interface SchoolsViewProps {
   onEditSchool: (school: School) => void;
   onDeleteSchool: (id: string) => Promise<void>;
   onStartVisitForSchool: (school: School) => void;
+  onSyncSheets: () => Promise<void>;
+  onOpenSettings: () => void;
   onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
 }
 
@@ -30,13 +34,32 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
   onEditSchool,
   onDeleteSchool,
   onStartVisitForSchool,
+  onSyncSheets,
+  onOpenSettings,
   onNotify,
 }) => {
   const [search, setSearch] = useState('');
   const [jenjangFilter, setJenjangFilter] = useState<'Semua' | JenjangPAUD>('Semua');
   const [importing, setImporting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cloudCfg = loadCloudConfig();
+  const cloudReady = isCloudConfigured(cloudCfg);
+
+  const handleSyncClick = async () => {
+    if (!cloudReady) {
+      onNotify('info', 'Atur URL Web App & Kode Akses terlebih dahulu di menu Setelan.');
+      onOpenSettings();
+      return;
+    }
+    setSyncing(true);
+    try {
+      await onSyncSheets();
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -86,7 +109,8 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             Data Satuan Pendidikan PAUD &amp; Nonformal
           </h1>
           <p className="text-sm text-[#4E5D78] dark:text-[#94A3B8] mt-0.5 tabular-nums">
-            {schools.length} satuan (TK/KB/SPS/TPA/PKBM/SKB) tersimpan untuk digunakan offline.
+            {schools.length} satuan (TK/KB/SPS/TPA/PKBM/SKB) tersimpan lokal
+            {cloudReady ? ` · Sync Sheets: ${formatSyncTime(cloudCfg.lastSyncedAt)}` : ' untuk digunakan offline.'}
           </p>
         </div>
 
@@ -98,6 +122,15 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             onChange={handleFileChange}
             className="hidden"
           />
+          <button
+            type="button"
+            onClick={handleSyncClick}
+            disabled={syncing}
+            className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#FDBA74] dark:border-[#9A3412] bg-[#FFF3EB] dark:bg-[#2A160B] text-sm font-semibold text-[#C2410C] dark:text-[#FB923C] hover:bg-[#FFE7D6] dark:hover:bg-[#3A1E0E] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
+          >
+            {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+            <span>Sinkron Sheets</span>
+          </button>
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}

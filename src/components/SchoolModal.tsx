@@ -85,7 +85,7 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
   const labelCls = 'block text-xs font-semibold text-[#4E5D78] dark:text-[#94A3B8] mb-1.5';
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="anim-backdrop-in fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
       <form
         onSubmit={handleSubmit}
         className="anim-modal-in w-full max-w-2xl max-h-[92vh] bg-[#F4F6FB] dark:bg-[#0C1426] rounded-t-3xl sm:rounded-2xl flex flex-col shadow-2xl overflow-hidden"

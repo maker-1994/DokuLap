@@ -139,69 +139,198 @@
   }
 }
 
+@keyframes auroraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.06);
+    opacity: 0.78;
+  }
+}
+
+@keyframes auroraDriftAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translate3d(-16px, 12px, 0) scale(1.08);
+    opacity: 0.62;
+  }
+}
+
+@keyframes shimmerLine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes barGlossSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  60%, 100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes numPop {
+  from {
+    opacity: 0.35;
+    transform: translateY(4px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pulseHalo {
+  0%, 100% {
+    box-shadow: 0 10px 24px -6px rgba(30, 64, 175, 0.45), 0 0 0 0 rgba(234, 88, 12, 0.28);
+  }
+  50% {
+    box-shadow: 0 12px 28px -6px rgba(30, 64, 175, 0.55), 0 0 0 8px rgba(234, 88, 12, 0);
+  }
+}
+
 .anim-tab-enter {
-  animation: fadeSlideUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .anim-fade-up {
-  animation: fadeSlideUp 0.44s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fadeSlideUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .anim-fade-up-d1 {
-  animation: fadeSlideUp 0.44s cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+  animation: fadeSlideUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) 70ms both;
 }
 
 .anim-fade-up-d2 {
-  animation: fadeSlideUp 0.44s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+  animation: fadeSlideUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) 140ms both;
 }
 
 .anim-fade-up-d3 {
-  animation: fadeSlideUp 0.44s cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+  animation: fadeSlideUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
+}
+
+.anim-fade-up-d4 {
+  animation: fadeSlideUp 0.48s cubic-bezier(0.16, 1, 0.3, 1) 270ms both;
+}
+
+.anim-backdrop-in {
+  animation: backdropFadeIn 0.22s ease-out both;
 }
 
 .anim-modal-in {
-  animation: modalPopIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: modalPopIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .anim-toast-in {
-  animation: toastSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: toastSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-num-pop {
+  animation: numPop 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .anim-bar-x {
   transform-origin: left center;
-  animation: barGrowX 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: barGrowX 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .anim-bar-y {
   transform-origin: center bottom;
-  animation: barGrowY 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: barGrowY 0.72s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-bar-gloss {
+  position: relative;
+  overflow: hidden;
+}
+
+.anim-bar-gloss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  animation: barGlossSweep 4.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
 }
 
 .anim-ring-in {
-  animation: ringDrawIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ringDrawIn 0.78s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-aurora-a {
+  will-change: transform, opacity;
+  animation: auroraDrift 14s ease-in-out infinite;
+}
+
+.anim-aurora-b {
+  will-change: transform, opacity;
+  animation: auroraDriftAlt 18s ease-in-out infinite;
+}
+
+.anim-shimmer-line {
+  position: relative;
+  overflow: hidden;
+}
+
+.anim-shimmer-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  animation: shimmerLine 3.6s ease-in-out infinite;
 }
 
 .anim-card-lift {
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 180ms ease;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease;
 }
 
 .anim-card-lift:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 26px -14px rgba(30, 64, 175, 0.25);
+  transform: translateY(-4px);
+  box-shadow: 0 16px 30px -16px rgba(30, 64, 175, 0.28);
 }
 
 .dark .anim-card-lift:hover {
-  box-shadow: 0 12px 28px -14px rgba(234, 88, 12, 0.25);
+  box-shadow: 0 16px 32px -16px rgba(234, 88, 12, 0.28);
 }
 
 .anim-card-lift:active {
-  transform: translateY(-1px) scale(0.99);
+  transform: translateY(-1px) scale(0.985);
 }
 
 .anim-fab-float {
-  animation: subtleFloat 3.6s ease-in-out infinite;
+  animation: subtleFloat 3.6s ease-in-out infinite, pulseHalo 3.2s ease-in-out infinite;
 }
 
 /* Primary button light sheen hover effect */
@@ -217,11 +346,11 @@
   background: linear-gradient(
     115deg,
     transparent 20%,
-    rgba(255, 255, 255, 0.24) 50%,
+    rgba(255, 255, 255, 0.26) 50%,
     transparent 80%
   );
   transform: translateX(-110%);
-  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 560ms cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
 }
 
@@ -276,10 +405,16 @@
   }
   .footer-flip-hv,
   .footer-flip-hv-delayed,
-  .anim-fab-float {
+  .anim-fab-float,
+  .anim-aurora-a,
+  .anim-aurora-b,
+  .anim-bar-gloss::after,
+  .anim-shimmer-line::after {
     animation: none !important;
   }
-  .anim-btn-sheen::after {
+  .anim-btn-sheen::after,
+  .anim-bar-gloss::after,
+  .anim-shimmer-line::after {
     display: none !important;
   }
 }

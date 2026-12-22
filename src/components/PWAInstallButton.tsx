@@ -46,7 +46,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({ variant = 'h
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="anim-backdrop-in fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
             <div className="anim-modal-in w-full max-w-sm rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-6 shadow-2xl space-y-4">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-base font-bold text-[#0F172A] dark:text-white">

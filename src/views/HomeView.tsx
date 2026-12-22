@@ -21,6 +21,7 @@ import {
   OvalVerticalBarChart,
   type OvalMonthPoint,
 } from '../components/OvalCharts';
+import { AnimatedNumber } from '../components/AnimatedNumber';
 
 import HERO_IMG from '../assets/images/school_courtyard_banner_1797864953762.jpg';
 import DESK_IMG from '../assets/images/supervision_report_desk_1797864953554.jpg';
@@ -176,11 +177,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Executive Hero Split */}
-      <section className="anim-fade-up rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xs">
+      <section className="anim-fade-up relative rounded-3xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xs">
+        <div
+          aria-hidden="true"
+          className="anim-shimmer-line absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#EA580C] z-10 pointer-events-none"
+        />
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <p className="text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA]">
-              DokuLap · <span className="text-[#EA580C] dark:text-[#FB923C]">Dokumentasi Lapangan PAUD &amp; Nonformal</span>
+              DiLap-TiSu · <span className="text-[#EA580C] dark:text-[#FB923C]">Dokumentasi Lapangan Tiap Sudut · PAUD &amp; Nonformal</span>
             </p>
             <h1 className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-white text-balance leading-[1.18]">
               {inspectorName
@@ -232,12 +237,12 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   </p>
                 </div>
                 <span className="text-lg font-mono font-bold tabular-nums text-[#FB923C]">
-                  {schoolCoveragePct}%
+                  <AnimatedNumber value={schoolCoveragePct} suffix="%" />
                 </span>
               </div>
               <div className="h-2.5 w-full rounded-full bg-white/20 p-0.5 overflow-hidden backdrop-blur-xs">
                 <div
-                  className="anim-bar-x h-full rounded-full bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#FB923C] transition-all duration-500"
+                  className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#FB923C] transition-all duration-500"
                   style={{ width: `${schoolCoveragePct}%` }}
                 />
               </div>
@@ -251,18 +256,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <button
           type="button"
           onClick={onOpenSchools}
-          className="anim-card-lift text-left rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
+          className="group anim-card-lift text-left rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
         >
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Satuan Terdaftar</span>
-            <Building2 className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
+            <Building2 className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
-            {schools.length}
+            <AnimatedNumber value={schools.length} />
           </p>
           <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#3B82F6] transition-all duration-500"
+              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#3B82F6] transition-all duration-500"
               style={{ width: `${schools.length > 0 ? Math.max(12, schoolCoveragePct) : 0}%` }}
             />
           </div>
@@ -274,18 +279,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <button
           type="button"
           onClick={onOpenHistory}
-          className="anim-card-lift text-left rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
+          className="group anim-card-lift text-left rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
         >
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Laporan Selesai</span>
-            <FileText className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
+            <FileText className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
-            {completedCount}
+            <AnimatedNumber value={completedCount} />
           </p>
           <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#60A5FA] transition-all duration-500"
+              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#60A5FA] transition-all duration-500"
               style={{ width: `${completionPct}%` }}
             />
           </div>
@@ -297,18 +302,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <button
           type="button"
           onClick={onOpenHistory}
-          className="anim-card-lift text-left rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#EA580C]/50 dark:hover:border-[#FB923C]/50"
+          className="group anim-card-lift text-left rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#EA580C]/50 dark:hover:border-[#FB923C]/50"
         >
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Draft Tersimpan</span>
-            <ClipboardCheck className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C]" />
+            <ClipboardCheck className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
-            {draftCount}
+            <AnimatedNumber value={draftCount} />
           </p>
           <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#FB923C] transition-all duration-500"
+              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#FB923C] transition-all duration-500"
               style={{ width: `${draftPct}%` }}
             />
           </div>
@@ -317,17 +322,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </p>
         </button>
 
-        <div className="anim-card-lift rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5">
+        <div className="group anim-card-lift rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Foto Bukti</span>
-            <Camera className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C]" />
+            <Camera className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
-            {photoCount}
+            <AnimatedNumber value={photoCount} />
           </p>
           <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#EA580C] transition-all duration-500"
+              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#EA580C] transition-all duration-500"
               style={{ width: `${photoCount > 0 ? Math.min(100, Math.round((photoCount / Math.max(visits.length * 4, photoCount)) * 100)) : 0}%` }}
             />
           </div>

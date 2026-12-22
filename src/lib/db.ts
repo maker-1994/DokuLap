@@ -109,7 +109,7 @@ export const DEFAULT_PDF_FORMAT: PDFReportFormat = {
   tampilkanTindakLanjut: true,
   tampilkanFoto: true,
   kolomFoto: 2,
-  catatanKaki: 'Dokumen dicetak melalui DokuLap (Dokumentasi Lapangan)',
+  catatanKaki: 'Dokumen dicetak melalui DiLap-TiSu (Dokumentasi Lapangan Tiap Sudut)',
   tampilkanTembusan: false,
   isiTembusan: '1. Kepala Dinas Pendidikan\n2. Arsip Bidang PAUD & Nonformal\n3. Satuan Pendidikan yang bersangkutan',
 };
@@ -260,4 +260,18 @@ export async function estimateStorageUsage(): Promise<{ usageMB: number; quotaMB
     }
   }
   return null;
+}
+
+export async function requestPersistentStorage(): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) {
+    try {
+      if (navigator.storage.persisted && (await navigator.storage.persisted())) {
+        return true;
+      }
+      return await navigator.storage.persist();
+    } catch {
+      return false;
+    }
+  }
+  return false;
 }

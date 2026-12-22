@@ -17,11 +17,19 @@ import {
   getAllSchools,
   getAllVisits,
   getSettings,
+  requestPersistentStorage,
   saveSettings,
   upsertSchool,
   upsertVisit,
 } from './lib/db';
 import { useOnlineStatus } from './lib/pwa';
+import {
+  archiveVisitToDrive,
+  isCloudConfigured,
+  loadCloudConfig,
+  queueSchoolDelete,
+  syncSchoolsWithSheets,
+} from './lib/cloudSync';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Toast, type ToastMessage } from './components/Toast';
@@ -128,7 +136,37 @@ export default function App() {
 
   useEffect(() => {
     loadAll();
+    void requestPersistentStorage();
   }, [loadAll]);
+
+  const handleSyncSheets = useCallback(
+    async (silent = false) => {
+      try {
+        const res = await syncSchoolsWithSheets();
+        setSchools(await getAllSchools());
+        if (!silent) {
+          notify(
+            'success',
+            `Sinkron Sheets selesai: ${res.pulled} ditarik, ${res.pushed} dikirim, ${res.deleted} dihapus.`
+          );
+        }
+      } catch (err) {
+        if (!silent) {
+          notify('error', err instanceof Error ? err.message : String(err));
+        }
+      }
+    },
+    [notify]
+  );
+
+  // Auto-sync master satuan pendidikan when online & configured
+  useEffect(() => {
+    if (!isOnline || loading) return;
+    const cfg = loadCloudConfig();
+    if (cfg.autoSyncSchools && isCloudConfigured(cfg)) {
+      void handleSyncSheets(true);
+    }
+  }, [isOnline, loading, handleSyncSheets]);
 
   const startNewVisit = (type?: VisitType, school?: School | null) => {
     setEditingVisit(null);
@@ -149,6 +187,22 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const handleArchiveVisit = async (visit: VisitRecord) => {
+    try {
+      const archiveInfo = await archiveVisitToDrive(visit, settings);
+      const updatedVisit: VisitRecord = { ...visit, cloudArchive: archiveInfo };
+      setVisits(await getAllVisits());
+      setSelectedVisit((prev) => (prev && prev.id === visit.id ? updatedVisit : prev));
+      setEditingVisit((prev) => (prev && prev.id === visit.id ? updatedVisit : prev));
+      notify(
+        'success',
+        `PDF & ${archiveInfo.uploadedPhotos} foto berhasil diarsipkan ke Google Drive.`
+      );
+    } catch (err) {
+      notify('error', `Gagal arsip ke Drive: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  };
+
   const handleSaveVisit = async (visit: VisitRecord, silent = false) => {
     await upsertVisit(visit);
     const updated = await getAllVisits();
@@ -162,6 +216,10 @@ export default function App() {
       );
       if (visit.status === 'selesai') {
         setEditingVisit(visit);
+        const cfg = loadCloudConfig();
+        if (isOnline && cfg.autoArchiveOnFinish && isCloudConfigured(cfg)) {
+          void handleArchiveVisit(visit);
+        }
       }
     }
   };
@@ -188,6 +246,10 @@ export default function App() {
   };
 
   const handleDeleteSchool = async (id: string) => {
+    const target = schools.find((s) => s.id === id);
+    if (target) {
+      queueSchoolDelete(target);
+    }
     await deleteSchool(id);
     setSchools(await getAllSchools());
     notify('info', 'Data satuan dihapus dari perangkat.');
@@ -201,9 +263,15 @@ export default function App() {
   const currentNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] dark:bg-[#080D1B] text-[#0F172A] dark:text-[#EEF2F9] flex flex-col lg:flex-row transition-colors duration-200">
+    <div className="relative min-h-screen bg-[#F4F6FB] dark:bg-[#080D1B] text-[#0F172A] dark:text-[#EEF2F9] flex flex-col lg:flex-row transition-colors duration-300 overflow-x-clip">
+      {/* Subtle Ambient Royal Blue & Orange Aurora Background */}
+      <div aria-hidden="true" className="no-print pointer-events-none fixed inset-0 overflow-hidden z-0">
+        <div className="anim-aurora-a absolute -top-28 -left-24 w-[420px] h-[420px] rounded-full bg-[#2563EB]/10 dark:bg-[#2563EB]/16 blur-3xl" />
+        <div className="anim-aurora-b absolute top-1/3 -right-28 w-[380px] h-[380px] rounded-full bg-[#EA580C]/9 dark:bg-[#EA580C]/14 blur-3xl" />
+      </div>
+
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white dark:bg-[#0D1528] border-r border-[#DDE4F0] dark:border-[#1E2B45] z-30 transition-colors">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white/95 dark:bg-[#0D1528]/95 backdrop-blur-md border-r border-[#DDE4F0] dark:border-[#1E2B45] z-30 transition-colors">
         <div className="h-16 px-6 flex items-center justify-between border-b border-[#DDE4F0] dark:border-[#1E2B45]">
           <button
             type="button"
@@ -216,7 +284,7 @@ export default function App() {
               className="w-8 h-8 rounded-xl shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
             />
             <span className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-white">
-              Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
+              DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
             </span>
           </button>
         </div>
@@ -273,7 +341,7 @@ export default function App() {
         >
           <img src="./icon.svg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
           <span className="text-base font-bold tracking-tight text-[#0F172A] dark:text-white">
-            Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
+            DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
           </span>
         </button>
 
@@ -290,12 +358,12 @@ export default function App() {
       </header>
 
       {/* Main Content + Desktop Top Bar + Animated Footer */}
-      <div className="flex-1 lg:pl-64 flex flex-col min-h-[calc(100vh-56px)] lg:min-h-screen pb-20 lg:pb-0">
+      <div className="relative z-10 flex-1 lg:pl-64 flex flex-col min-h-[calc(100vh-56px)] lg:min-h-screen pb-20 lg:pb-0">
         {/* Clean Desktop Top Bar */}
         <header className="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between gap-8 bg-[#F4F6FB]/85 dark:bg-[#080D1B]/85 backdrop-blur-md border-b border-[#DDE4F0]/80 dark:border-[#1E2B45]/80">
           <div className="flex items-center gap-2 text-sm min-w-0">
             <span className="text-[#1E40AF] dark:text-[#60A5FA] font-semibold whitespace-nowrap">
-              DokuLap
+              DiLap-TiSu
             </span>
             <span aria-hidden="true" className="text-[#EA580C] dark:text-[#FB923C] font-bold">/</span>
             <span className="font-semibold text-[#0F172A] dark:text-white truncate">
@@ -377,6 +445,8 @@ export default function App() {
                   }}
                   onDeleteSchool={handleDeleteSchool}
                   onStartVisitForSchool={(s) => startNewVisit(undefined, s)}
+                  onSyncSheets={() => handleSyncSheets(false)}
+                  onOpenSettings={() => setActiveTab('pengaturan')}
                   onNotify={notify}
                 />
               ) : (
@@ -454,13 +524,16 @@ export default function App() {
                   setActiveTab(item.id);
                   window.scrollTo({ top: 0 });
                 }}
-                className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 ${
+                className={`relative min-h-[44px] flex flex-col items-center justify-center gap-0.5 transition-all active:scale-95 ${
                   active
                     ? 'text-[#1E40AF] dark:text-[#60A5FA]'
                     : 'text-[#4E5D78] dark:text-[#94A3B8]'
                 }`}
               >
-                <Icon className="w-[21px] h-[21px]" />
+                {active && (
+                  <span className="anim-bar-x absolute top-0 left-1/2 -translate-x-1/2 w-8 h-0.5 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#EA580C]" />
+                )}
+                <Icon className={`w-[21px] h-[21px] transition-transform duration-200 ${active ? 'scale-110' : ''}`} />
                 <span className={`text-[10px] tracking-tight whitespace-nowrap ${active ? 'font-bold' : 'font-medium'}`}>
                   {item.label}
                 </span>
@@ -489,6 +562,8 @@ export default function App() {
           onClose={() => setSelectedVisit(null)}
           onEdit={handleEditVisit}
           onDelete={handleDeleteVisit}
+          onArchiveDrive={handleArchiveVisit}
+          onOpenSettings={() => setActiveTab('pengaturan')}
           onNotify={notify}
         />
       )}

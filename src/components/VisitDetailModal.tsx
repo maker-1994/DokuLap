@@ -7,11 +7,15 @@ import {
   Trash2,
   ExternalLink,
   Loader2,
+  CloudUpload,
+  FolderOpen,
+  CheckCircle2,
 } from 'lucide-react';
 import type { InspectorSettings, VisitRecord } from '../types';
 import { formatIndonesianDate } from '../lib/image';
 import { formatCoords, formatDistance, getGoogleMapsUrl } from '../lib/geo';
 import { generateVisitPDF, sharePDFFile, triggerBlobDownload } from '../lib/pdf';
+import { formatSyncTime, isCloudConfigured } from '../lib/cloudSync';
 
 interface VisitDetailModalProps {
   visit: VisitRecord;
@@ -19,6 +23,8 @@ interface VisitDetailModalProps {
   onClose: () => void;
   onEdit: (visit: VisitRecord) => void;
   onDelete: (id: string) => void;
+  onArchiveDrive: (visit: VisitRecord) => Promise<void>;
+  onOpenSettings: () => void;
   onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
 }
 
@@ -28,11 +34,30 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
   onClose,
   onEdit,
   onDelete,
+  onArchiveDrive,
+  onOpenSettings,
   onNotify,
 }) => {
   const [pdfBusy, setPdfBusy] = useState<'download' | 'share' | null>(null);
+  const [archiving, setArchiving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const useReportNumber = settings.pdfFormat?.tampilkanNomorSurat !== false;
+  const cloudReady = isCloudConfigured();
+
+  const handleArchive = async () => {
+    if (!cloudReady) {
+      onNotify('info', 'Hubungkan Google Apps Script terlebih dahulu di menu Setelan.');
+      onClose();
+      onOpenSettings();
+      return;
+    }
+    setArchiving(true);
+    try {
+      await onArchiveDrive(visit);
+    } finally {
+      setArchiving(false);
+    }
+  };
 
   const jenisLabel =
     visit.jenisKunjungan === 'Lainnya' && visit.jenisKunjunganLainnya
@@ -75,7 +100,7 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div className="anim-backdrop-in fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
       <div className="anim-modal-in w-full max-w-3xl max-h-[92vh] bg-[#F4F6FB] dark:bg-[#080D1B] rounded-t-3xl sm:rounded-3xl flex flex-col shadow-2xl overflow-hidden">
         <div className="flex items-start justify-between gap-3 px-5 py-4 bg-white dark:bg-[#0F172A] border-b border-[#DDE4F0] dark:border-[#1E2B45]">
           <div className="min-w-0">
@@ -120,6 +145,54 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
               {pdfBusy === 'share' ? <Loader2 className="w-4 h-4 animate-spin" /> : <Share2 className="w-4 h-4" />}
               <span>Bagikan PDF</span>
             </button>
+          </div>
+
+          <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0 space-y-0.5">
+              {visit.cloudArchive ? (
+                <>
+                  <p className="text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] flex items-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>Tersimpan di Google Drive</span>
+                  </p>
+                  <p className="text-[11px] text-[#4E5D78] dark:text-[#94A3B8] tabular-nums">
+                    {formatSyncTime(visit.cloudArchive.uploadedAt)} · {visit.cloudArchive.uploadedPhotos} foto terarsip
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-xs font-semibold text-[#0F172A] dark:text-white">
+                    Arsip Google Drive
+                  </p>
+                  <p className="text-[11px] text-[#4E5D78] dark:text-[#94A3B8]">
+                    Kirim laporan PDF &amp; {visit.photos.length} foto bukti ke folder Drive dinas.
+                  </p>
+                </>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {visit.cloudArchive?.folderUrl && (
+                <a
+                  href={visit.cloudArchive.folderUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-xl border border-[#DDE4F0] dark:border-[#263859] text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#EEF3FF] dark:hover:bg-[#162445] whitespace-nowrap"
+                >
+                  <FolderOpen className="w-3.5 h-3.5" />
+                  <span>Folder Drive</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleArchive}
+                disabled={archiving || pdfBusy !== null}
+                className="min-h-[38px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#FDBA74] dark:border-[#9A3412] bg-[#FFF3EB] dark:bg-[#2A160B] text-xs font-semibold text-[#C2410C] dark:text-[#FB923C] hover:bg-[#FFE7D6] dark:hover:bg-[#3A1E0E] disabled:opacity-60 transition-colors whitespace-nowrap"
+              >
+                {archiving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CloudUpload className="w-3.5 h-3.5" />}
+                <span>{visit.cloudArchive ? 'Kirim Ulang' : 'Arsipkan ke Drive'}</span>
+              </button>
+            </div>
           </div>
 
           <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-2.5">
