@@ -272,7 +272,9 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
                 </dd>
                 {visit.lokasiGPS && (
                   <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5 tabular-nums">
-                    Akurasi ±{visit.lokasiGPS.accuracy} m
+                    {visit.lokasiGPS.accuracy === 0
+                      ? 'Input manual koordinat'
+                      : `Akurasi ±${visit.lokasiGPS.accuracy} m`}
                     {visit.lokasiGPS.distanceFromSchoolMeters !== undefined && (
                       <>
                         {' · '}

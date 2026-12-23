@@ -39,7 +39,15 @@ import {
   type VisitType,
 } from '../types';
 import { createEvaluationItemsForType, VISIT_TYPES } from '../data/instruments';
-import { captureCurrentGPS, formatCoords, formatDistance, getGoogleMapsUrl } from '../lib/geo';
+import {
+  captureCurrentGPS,
+  createManualGPS,
+  formatCoords,
+  formatDistance,
+  getGoogleMapsUrl,
+  parseCoordinatePair,
+  recalculateGPSDistance,
+} from '../lib/geo';
 import { currentTimeHHMM, formatIndonesianDate, processAndCompressPhoto, todayISO } from '../lib/image';
 import { generateVisitPDF, sharePDFFile, triggerBlobDownload } from '../lib/pdf';
 import { copyTextToClipboard } from '../lib/pwa';
@@ -117,6 +125,8 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
   const [gpsBusy, setGpsBusy] = useState(false);
   const [gpsError, setGpsError] = useState('');
   const [gpsCopied, setGpsCopied] = useState(false);
+  const [showManualGPS, setShowManualGPS] = useState(false);
+  const [manualCoordInput, setManualCoordInput] = useState('');
 
   const [evaluasiItems, setEvaluasiItems] = useState<EvaluationItem[]>(
     editingVisit?.evaluasiItems ?? createEvaluationItemsForType(initialType)
@@ -270,10 +280,15 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
         makeReportNumber(settings.pdfFormat?.prefixNomorSurat || 'DKL', tanggalKunjungan, school.npsn)
       );
     }
-    if (lokasiGPS && school.lintang !== undefined && school.bujur !== undefined) {
-      captureCurrentGPS(school.lintang, school.bujur, settings.radiusVerifikasiMeter)
-        .then(setLokasiGPS)
-        .catch(() => {});
+    if (lokasiGPS) {
+      setLokasiGPS(
+        recalculateGPSDistance(
+          lokasiGPS,
+          school.lintang,
+          school.bujur,
+          settings.radiusVerifikasiMeter
+        )
+      );
     }
   };
 
@@ -317,6 +332,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
         settings.radiusVerifikasiMeter
       );
       setLokasiGPS(loc);
+      setShowManualGPS(false);
       onNotify('success', `Lokasi GPS berhasil direkam (akurasi ±${loc.accuracy} m).`);
     } catch (err) {
       setGpsError((err as Error).message);
@@ -324,6 +340,49 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
     } finally {
       setGpsBusy(false);
     }
+  };
+
+  const handleApplyManualGPS = () => {
+    const parsed = parseCoordinatePair(manualCoordInput);
+    if (!parsed) {
+      setGpsError('Format koordinat tidak valid. Contoh: -6.914744, 107.609810');
+      onNotify('error', 'Format koordinat tidak valid. Gunakan: Lintang, Bujur');
+      return;
+    }
+    const loc = createManualGPS(
+      parsed.latitude,
+      parsed.longitude,
+      selectedSchool?.lintang,
+      selectedSchool?.bujur,
+      settings.radiusVerifikasiMeter
+    );
+    setLokasiGPS(loc);
+    setGpsError('');
+    setShowManualGPS(false);
+    setManualCoordInput('');
+    onNotify('success', 'Koordinat manual berhasil diterapkan.');
+  };
+
+  const handleUseSchoolDapodikCoords = () => {
+    if (
+      !selectedSchool ||
+      typeof selectedSchool.lintang !== 'number' ||
+      typeof selectedSchool.bujur !== 'number' ||
+      (selectedSchool.lintang === 0 && selectedSchool.bujur === 0)
+    ) {
+      return;
+    }
+    const loc = createManualGPS(
+      selectedSchool.lintang,
+      selectedSchool.bujur,
+      selectedSchool.lintang,
+      selectedSchool.bujur,
+      settings.radiusVerifikasiMeter
+    );
+    setLokasiGPS(loc);
+    setGpsError('');
+    setShowManualGPS(false);
+    onNotify('success', 'Koordinat acuan Dapodik diterapkan.');
   };
 
   const updateEvalItem = (id: string, patch: Partial<EvaluationItem>) => {
@@ -362,7 +421,11 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
   };
 
   const processPhotoFiles = async (files: File[]) => {
-    const imageFiles = files.filter((f) => f.type.startsWith('image/'));
+    const imageFiles = files.filter(
+      (f) =>
+        f.type.startsWith('image/') ||
+        (!f.type && /\.(jpe?g|png|webp|gif|bmp|heic|heif)$/i.test(f.name))
+    );
     if (imageFiles.length === 0) {
       onNotify('error', 'Hanya file gambar (JPG, PNG, WebP) yang dapat dilampirkan.');
       return;
@@ -385,7 +448,9 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
               selectedSchool ? `${selectedSchool.nama} (${selectedSchool.npsn})` : 'DiLap-TiSu',
               nowStr,
               lokasiGPS
-                ? `GPS: ${lokasiGPS.latitude.toFixed(6)}, ${lokasiGPS.longitude.toFixed(6)} (±${lokasiGPS.accuracy}m)`
+                ? lokasiGPS.accuracy === 0
+                  ? `GPS: ${lokasiGPS.latitude.toFixed(6)}, ${lokasiGPS.longitude.toFixed(6)} (Manual)`
+                  : `GPS: ${lokasiGPS.latitude.toFixed(6)}, ${lokasiGPS.longitude.toFixed(6)} (±${lokasiGPS.accuracy}m)`
                 : 'GPS: Belum direkam',
             ]
           : undefined;
@@ -524,7 +589,11 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
     },
     {
       label: 'Koordinat GPS',
-      detail: lokasiGPS ? `Akurasi ±${lokasiGPS.accuracy} m` : 'Belum direkam',
+      detail: lokasiGPS
+        ? lokasiGPS.accuracy === 0
+          ? 'Input manual koordinat'
+          : `Akurasi ±${lokasiGPS.accuracy} m`
+        : 'Belum direkam',
       done: Boolean(lokasiGPS),
       step: 1,
     },
@@ -873,7 +942,10 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
                   </div>
                 </div>
                 <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] tabular-nums">
-                  Akurasi ±{lokasiGPS.accuracy} meter · Direkam pukul{' '}
+                  {lokasiGPS.accuracy === 0
+                    ? 'Input manual koordinat'
+                    : `Akurasi ±${lokasiGPS.accuracy} meter`}{' '}
+                  · Direkam pukul{' '}
                   {new Date(lokasiGPS.capturedAt).toLocaleTimeString('id-ID', {
                     hour: '2-digit',
                     minute: '2-digit',
@@ -906,6 +978,53 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
               <p className="text-xs text-[#94A3B8]">
                 Koordinat GPS belum direkam. Ketuk tombol Ambil Lokasi GPS saat berada di lokasi.
               </p>
+            )}
+
+            <div className="pt-0.5 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <button
+                type="button"
+                onClick={() => setShowManualGPS((v) => !v)}
+                className="text-xs font-semibold text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] underline-offset-2 hover:underline"
+              >
+                {showManualGPS ? 'Tutup input manual koordinat' : 'Input manual koordinat (cadangan)'}
+              </button>
+              {selectedSchool &&
+                typeof selectedSchool.lintang === 'number' &&
+                typeof selectedSchool.bujur === 'number' &&
+                !(selectedSchool.lintang === 0 && selectedSchool.bujur === 0) && (
+                  <button
+                    type="button"
+                    onClick={handleUseSchoolDapodikCoords}
+                    className="text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:underline"
+                  >
+                    Pakai titik Dapodik
+                  </button>
+                )}
+            </div>
+
+            {showManualGPS && (
+              <div className="rounded-xl bg-[#F4F6FB] dark:bg-[#0B1222] border border-[#DDE4F0] dark:border-[#1E2B45] p-3 flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  value={manualCoordInput}
+                  onChange={(e) => setManualCoordInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      handleApplyManualGPS();
+                    }
+                  }}
+                  placeholder="Tempel dari Google Maps, contoh: -6.914744, 107.609810"
+                  className={`${inputCls} font-mono text-xs flex-1`}
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyManualGPS}
+                  className="min-h-[44px] px-4 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#173082] whitespace-nowrap shrink-0"
+                >
+                  Terapkan
+                </button>
+              </div>
             )}
           </section>
 

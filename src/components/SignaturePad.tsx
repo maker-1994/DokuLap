@@ -112,7 +112,15 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({
     drawingRef.current = true;
     setIsDrawing(true);
     hasStrokeRef.current = true;
-    lastPointRef.current = getPoint(e);
+    const pt = getPoint(e);
+    lastPointRef.current = pt;
+    const ctx = canvasRef.current?.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#0F172A';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, e.pointerType === 'pen' ? 1.1 : 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {

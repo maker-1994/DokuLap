@@ -514,7 +514,7 @@ export default function App() {
         </main>
 
         {/* Application Footer */}
-        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-end text-xs">
+        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5 border-t border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-start">
           <span className="footer-creator-badge" aria-label="Created by Yanto">
             <span className="footer-creator-dot" aria-hidden="true" />
             <span className="footer-creator-text">Created by Yanto</span>

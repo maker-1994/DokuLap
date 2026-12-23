@@ -345,7 +345,9 @@ export async function generateVisitPDF(
       ? `${formatDistance(visit.lokasiGPS.distanceFromSchoolMeters)} dari titik Dapodik (${
           visit.lokasiGPS.isWithinRadius ? 'Terverifikasi' : 'Di Luar Radius'
         })`
-      : `Akurasi ±${visit.lokasiGPS.accuracy} meter`
+      : visit.lokasiGPS.accuracy === 0
+        ? 'Input manual koordinat'
+        : `Akurasi ±${visit.lokasiGPS.accuracy} meter`
     : 'Tidak tersedia';
 
   const visitBody: Array<Array<string | { content: string; colSpan?: number; styles?: Record<string, unknown> }>> = [
@@ -1044,23 +1046,23 @@ export function triggerBlobDownload(blob: Blob, filename: string): void {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 export async function sharePDFFile(blob: Blob, filename: string, title: string): Promise<'shared' | 'downloaded'> {
-  const file = new File([blob], filename, { type: 'application/pdf' });
-  if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
-    try {
+  try {
+    const file = new File([blob], filename, { type: 'application/pdf' });
+    if (typeof navigator !== 'undefined' && navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({
         title,
         text: `Laporan dokumentasi lapangan: ${title}`,
         files: [file],
       });
       return 'shared';
-    } catch (err) {
-      if ((err as Error)?.name === 'AbortError') {
-        return 'shared';
-      }
+    }
+  } catch (err) {
+    if ((err as Error)?.name === 'AbortError') {
+      return 'shared';
     }
   }
   triggerBlobDownload(blob, filename);

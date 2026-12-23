@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Crosshair } from 'lucide-react';
+import { X, Crosshair, Loader2 } from 'lucide-react';
 import { JENJANG_OPTIONS, type JenjangPAUD, type School } from '../types';
 import { captureCurrentGPS } from '../lib/geo';
 
@@ -56,6 +56,15 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
     const cleanNpsn = npsn.trim() || '-';
     const parsedLat = lintang.trim() ? Number(lintang.replace(',', '.')) : undefined;
     const parsedLon = bujur.trim() ? Number(bujur.replace(',', '.')) : undefined;
+
+    if (parsedLat !== undefined && (!Number.isFinite(parsedLat) || Math.abs(parsedLat) > 90)) {
+      setError('Nilai Lintang (Latitude) tidak valid. Harus antara -90 hingga 90.');
+      return;
+    }
+    if (parsedLon !== undefined && (!Number.isFinite(parsedLon) || Math.abs(parsedLon) > 180)) {
+      setError('Nilai Bujur (Longitude) tidak valid. Harus antara -180 hingga 180.');
+      return;
+    }
 
     onSave({
       id: initial?.id ?? (cleanNpsn !== '-' ? `npsn-${cleanNpsn}` : `man-${Date.now()}`),
@@ -262,7 +271,11 @@ export const SchoolModal: React.FC<SchoolModalProps> = ({ initial, onSave, onClo
                 disabled={gpsLoading}
                 className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#EEF3FF] dark:bg-[#162445] text-[#1E40AF] dark:text-[#60A5FA] text-xs font-semibold hover:bg-[#DFE9FF] whitespace-nowrap shrink-0"
               >
-                <Crosshair className="w-3.5 h-3.5" />
+                {gpsLoading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Crosshair className="w-3.5 h-3.5" />
+                )}
                 {gpsLoading ? 'Mencari...' : 'Pakai GPS'}
               </button>
             </div>
