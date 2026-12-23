@@ -46,7 +46,7 @@ export interface VisitPhoto {
   id: string;
   dataUrl: string;
   caption: string;
-  kategori: string;
+  kategori?: string;
   takenAt: string;
   latitude?: number;
   longitude?: number;

@@ -387,8 +387,8 @@ export async function archiveVisitToDrive(
   const photosPayload = visit.photos
     .filter((p) => p.dataUrl && p.dataUrl.startsWith('data:image/'))
     .slice(0, 25)
-    .map((p) => ({
-      kategori: p.kategori || 'Dokumentasi',
+    .map((p, idx) => ({
+      kategori: (p.caption?.trim() || `Foto_${idx + 1}`).slice(0, 48),
       mimeType: extractMimeFromDataUrl(p.dataUrl),
       base64: p.dataUrl,
     }));

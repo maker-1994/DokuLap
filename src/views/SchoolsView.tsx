@@ -12,10 +12,14 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
+  Copy,
+  Check,
+  RotateCcw,
 } from 'lucide-react';
 import { JENJANG_OPTIONS, type JenjangPAUD, type School } from '../types';
-import { downloadDapodikTemplate, parseDapodikExcel } from '../lib/excel';
+import { downloadDapodikTemplate, exportSchoolsToExcel, parseDapodikExcel } from '../lib/excel';
 import { formatSyncTime, isCloudConfigured, loadCloudConfig } from '../lib/cloudSync';
+import { copyTextToClipboard } from '../lib/pwa';
 
 interface SchoolsViewProps {
   schools: School[];
@@ -47,9 +51,19 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
   const [importing, setImporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cloudCfg = loadCloudConfig();
   const cloudReady = isCloudConfigured(cloudCfg);
+
+  const handleCopyNpsn = async (school: School) => {
+    const ok = await copyTextToClipboard(school.npsn);
+    if (ok) {
+      setCopiedId(school.id);
+      onNotify('info', `NPSN ${school.npsn} (${school.nama}) disalin.`);
+      setTimeout(() => setCopiedId((prev) => (prev === school.id ? null : prev)), 1800);
+    }
+  };
 
   const handleSyncClick = async () => {
     if (!cloudReady) {
@@ -180,6 +194,19 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             <Download className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
             <span>Template</span>
           </button>
+          {schools.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                exportSchoolsToExcel(filtered);
+                onNotify('success', `Data ${filtered.length} satuan berhasil diekspor ke Excel.`);
+              }}
+              className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-sm font-medium text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] whitespace-nowrap shrink-0 transition-colors"
+            >
+              <Download className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C]" />
+              <span>Ekspor</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onAddSchool}
@@ -270,22 +297,58 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
       ) : (
         <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] divide-y divide-[#E9EEF7] dark:divide-[#1E2B45] overflow-hidden">
           {filtered.length === 0 ? (
-            <p className="p-8 text-sm text-[#4E5D78] dark:text-[#94A3B8] text-center">
-              Tidak ada satuan pendidikan yang cocok dengan pencarian Anda.
-            </p>
+            <div className="p-8 text-center space-y-3">
+              <p className="text-sm text-[#4E5D78] dark:text-[#94A3B8]">
+                Tidak ada satuan pendidikan yang cocok dengan pencarian Anda.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setJenjangFilter('Semua');
+                  setCurrentPage(1);
+                }}
+                className="min-h-[38px] px-4 inline-flex items-center gap-1.5 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#EEF3FF] dark:hover:bg-[#162445] transition-colors"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+                <span>Reset Filter</span>
+              </button>
+            </div>
           ) : (
-            paginatedSchools.map((s) => (
+            paginatedSchools.map((s, idx) => (
               <div
-                key={s.id}
-                className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F7F9FC] dark:hover:bg-[#17233E] transition-colors"
+                key={`${s.id}-${safePage}`}
+                style={{ animationDelay: `${Math.min(idx * 28, 220)}ms` }}
+                className="anim-row-enter p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F7F9FC] dark:hover:bg-[#17233E] transition-colors"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <p className="text-sm font-bold text-[#0F172A] dark:text-white truncate">
                     {s.nama}
                   </p>
-                  <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] font-mono tabular-nums">
-                    NPSN {s.npsn} · {s.bentukPendidikan} · {s.statusSekolah}
-                    {s.akreditasi ? ` · Akred. ${s.akreditasi}` : ''}
+                  <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] font-mono tabular-nums flex items-center gap-1.5 flex-wrap">
+                    <span>
+                      NPSN {s.npsn} · {s.bentukPendidikan} · {s.statusSekolah}
+                      {s.akreditasi ? ` · Akred. ${s.akreditasi}` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyNpsn(s)}
+                      className="inline-flex items-center gap-0.5 text-[10px] font-sans font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:underline"
+                      title="Salin NPSN"
+                      aria-label={`Salin NPSN ${s.npsn}`}
+                    >
+                      {copiedId === s.id ? (
+                        <>
+                          <Check className="w-3 h-3" />
+                          <span>Disalin</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          <span>Salin</span>
+                        </>
+                      )}
+                    </button>
                   </p>
                   <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] truncate">
                     {[s.kepalaSekolah && `Kepala: ${s.kepalaSekolah}`, s.kecamatan || s.kabupatenKota]

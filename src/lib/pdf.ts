@@ -684,7 +684,8 @@ export async function generateVisitPDF(
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(cols === 3 ? 6.9 : 7.6);
       doc.setTextColor(ink[0], ink[1], ink[2]);
-      const captionStr = `Gambar ${i + 1}. ${photo.kategori}${photo.caption ? ` — ${photo.caption}` : ''}`;
+      const captionBody = photo.caption?.trim() || 'Dokumentasi lapangan';
+      const captionStr = `Gambar ${i + 1}. ${captionBody}`;
       const wrapped = doc.splitTextToSize(captionStr, cardW - cardPad * 2).slice(0, 2);
       doc.text(wrapped, x + cardPad, textY);
 
@@ -951,8 +952,7 @@ export function createSampleVisitForPreview(settings: InspectorSettings): VisitR
     photo1
       ? {
           id: 'sample-photo-1',
-          kategori: 'Tampak Depan',
-          caption: 'Kondisi gedung utama dan papan nama satuan terpasang rapi.',
+          caption: 'Tampak depan gedung utama dan papan nama satuan terpasang rapi.',
           dataUrl: photo1,
           takenAt: todayIso,
           latitude: -6.914744,
@@ -962,8 +962,7 @@ export function createSampleVisitForPreview(settings: InspectorSettings): VisitR
     photo2
       ? {
           id: 'sample-photo-2',
-          kategori: 'Ruang Kelas',
-          caption: 'Penataan sudut baca dan media belajar anak usia dini.',
+          caption: 'Penataan sudut baca dan media belajar anak usia dini di ruang kelas.',
           dataUrl: photo2,
           takenAt: todayIso,
           latitude: -6.914712,

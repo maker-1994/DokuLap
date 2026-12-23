@@ -7,6 +7,7 @@ import {
   Settings,
   WifiOff,
   Loader2,
+  ArrowUp,
 } from 'lucide-react';
 import type { ActiveTab, InspectorSettings, School, VisitRecord, VisitType } from './types';
 import {
@@ -82,9 +83,33 @@ export default function App() {
   const [selectedVisit, setSelectedVisit] = useState<VisitRecord | null>(null);
   const [schoolModalOpen, setSchoolModalOpen] = useState(false);
   const [editingSchool, setEditingSchool] = useState<School | null>(null);
+  const [newlyAddedSchool, setNewlyAddedSchool] = useState<School | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showBackTop, setShowBackTop] = useState(false);
 
   const isOnline = useOnlineStatus();
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    let rafId: number | null = null;
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        const y = window.scrollY || 0;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        setScrollProgress(Math.min(100, Math.max(0, (y / max) * 100)));
+        setShowBackTop(y > 420);
+        rafId = null;
+      });
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   useEffect(() => {
     try {
@@ -236,6 +261,9 @@ export default function App() {
     setSchools(await getAllSchools());
     setSchoolModalOpen(false);
     setEditingSchool(null);
+    if (activeTab === 'kunjungan') {
+      setNewlyAddedSchool(school);
+    }
     notify('success', `Data ${school.nama} berhasil disimpan.`);
     const cfg = loadCloudConfig();
     if (isOnline && cfg.autoSyncSchools && isCloudConfigured(cfg)) {
@@ -276,6 +304,14 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen bg-[#F4F6FB] dark:bg-[#080D1B] text-[#0F172A] dark:text-[#EEF2F9] flex flex-col lg:flex-row transition-colors duration-300 overflow-x-clip">
+      {/* Ultra-slim Scroll Progress Indicator */}
+      <div aria-hidden="true" className="no-print fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none">
+        <div
+          className="h-full bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#EA580C] transition-[width] duration-100 ease-out"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
       {/* Subtle Ambient Royal Blue & Orange Aurora Background */}
       <div aria-hidden="true" className="no-print pointer-events-none fixed inset-0 overflow-hidden z-0">
         <div className="anim-aurora-a absolute -top-28 -left-24 w-[420px] h-[420px] rounded-full bg-[#2563EB]/10 dark:bg-[#2563EB]/16 blur-3xl" />
@@ -337,7 +373,7 @@ export default function App() {
               <span>Mode Offline Aktif</span>
             </div>
           )}
-          <PWAInstallButton variant="card" />
+          <PWAInstallButton variant="card" onNotify={notify} />
           <p className="text-[11px] text-[#64748B] dark:text-[#7C8DA8] leading-relaxed">
             PAUD &amp; Nonformal · Penyimpanan lokal offline siap digunakan di lapangan.
           </p>
@@ -364,7 +400,7 @@ export default function App() {
               Offline
             </span>
           )}
-          <PWAInstallButton variant="header" />
+          <PWAInstallButton variant="header" onNotify={notify} />
           <ThemeToggle theme={theme} onToggle={toggleTheme} />
         </div>
       </header>
@@ -424,6 +460,8 @@ export default function App() {
                   editingVisit={editingVisit}
                   presetType={presetVisitType}
                   presetSchool={presetSchool}
+                  newlyAddedSchool={newlyAddedSchool}
+                  onConsumeNewSchool={() => setNewlyAddedSchool(null)}
                   onSaveVisit={handleSaveVisit}
                   onOpenAddSchool={() => {
                     setEditingSchool(null);
@@ -475,13 +513,11 @@ export default function App() {
           )}
         </main>
 
-        {/* Application Footer with periodic H/V flip texts */}
-        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-between gap-4 text-xs">
-          <span className="footer-flip-hv font-semibold tracking-wide text-[#1E40AF] dark:text-[#60A5FA] whitespace-nowrap">
-            Urip iku urup
-          </span>
-          <span className="footer-flip-hv-delayed font-semibold tracking-wide text-[#EA580C] dark:text-[#FB923C] whitespace-nowrap">
-            Figuran Only
+        {/* Application Footer */}
+        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 border-t border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-end text-xs">
+          <span className="footer-creator-badge" aria-label="Created by Yanto">
+            <span className="footer-creator-dot" aria-hidden="true" />
+            <span className="footer-creator-text">Created by Yanto</span>
           </span>
         </footer>
       </div>
@@ -578,6 +614,17 @@ export default function App() {
           onOpenSettings={() => setActiveTab('pengaturan')}
           onNotify={notify}
         />
+      )}
+
+      {showBackTop && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Kembali ke atas"
+          className="no-print anim-backtop-in fixed bottom-24 lg:bottom-6 right-4 lg:right-6 z-30 h-11 w-11 rounded-full bg-white/95 dark:bg-[#0F172A]/95 text-[#1E40AF] dark:text-[#60A5FA] border border-[#DDE4F0] dark:border-[#243761] shadow-lg backdrop-blur-md flex items-center justify-center hover:bg-[#1E40AF] hover:text-white dark:hover:bg-[#2563EB] dark:hover:text-white hover:-translate-y-0.5 active:scale-95 transition-all"
+        >
+          <ArrowUp className="w-5 h-5" />
+        </button>
       )}
 
       <Toast toast={toast} onDismiss={() => setToast(null)} />

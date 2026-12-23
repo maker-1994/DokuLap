@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Eraser, Maximize2, X, Check } from 'lucide-react';
+import { Eraser, Maximize2, X, Check, Undo2 } from 'lucide-react';
 
 interface SignaturePadProps {
   label: string;
@@ -32,13 +32,24 @@ interface InnerCanvasProps {
   onSave: (dataUrl: string | undefined) => void;
   heightClass: string;
   onClearRef?: React.MutableRefObject<(() => void) | null>;
+  onUndoRef?: React.MutableRefObject<(() => void) | null>;
+  onCanUndoChange?: (canUndo: boolean) => void;
 }
 
-const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, onClearRef }) => {
+const InnerCanvas: React.FC<InnerCanvasProps> = ({
+  value,
+  onSave,
+  heightClass,
+  onClearRef,
+  onUndoRef,
+  onCanUndoChange,
+}) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const drawingRef = useRef(false);
   const hasStrokeRef = useRef(Boolean(value));
   const lastPointRef = useRef<{ x: number; y: number } | null>(null);
+  const historyRef = useRef<Array<string | undefined>>([]);
+  const [isDrawing, setIsDrawing] = useState(false);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -58,6 +69,10 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
   const clear = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    if (value) {
+      historyRef.current = [...historyRef.current.slice(-9), value];
+      onCanUndoChange?.(true);
+    }
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.save();
@@ -69,8 +84,17 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
     onSave(undefined);
   };
 
+  const undo = () => {
+    if (historyRef.current.length === 0) return;
+    const prev = historyRef.current.pop();
+    onCanUndoChange?.(historyRef.current.length > 0);
+    hasStrokeRef.current = Boolean(prev);
+    onSave(prev);
+  };
+
   useEffect(() => {
     if (onClearRef) onClearRef.current = clear;
+    if (onUndoRef) onUndoRef.current = undo;
   });
 
   const getPoint = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -83,7 +107,10 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
 
   const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    historyRef.current = [...historyRef.current.slice(-9), hasStrokeRef.current ? canvasRef.current?.toDataURL('image/png') : undefined];
+    onCanUndoChange?.(true);
     drawingRef.current = true;
+    setIsDrawing(true);
     hasStrokeRef.current = true;
     lastPointRef.current = getPoint(e);
   };
@@ -110,6 +137,7 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
   const handlePointerUp = () => {
     if (!drawingRef.current) return;
     drawingRef.current = false;
+    setIsDrawing(false);
     lastPointRef.current = null;
     if (canvasRef.current && hasStrokeRef.current) {
       onSave(canvasRef.current.toDataURL('image/png'));
@@ -117,7 +145,11 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
   };
 
   return (
-    <div className={`relative w-full ${heightClass} rounded-xl border border-dashed border-[#B6C4DC] bg-white overflow-hidden touch-none select-none`}>
+    <div
+      className={`relative w-full ${heightClass} rounded-xl border border-dashed bg-white overflow-hidden touch-none select-none transition-colors ${
+        isDrawing ? 'border-[#1E40AF] ring-2 ring-[#1E40AF]/20' : 'border-[#B6C4DC]'
+      }`}
+    >
       <canvas
         ref={canvasRef}
         className="w-full h-full cursor-crosshair block touch-none"
@@ -126,7 +158,7 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
       />
-      {!value && (
+      {!value && !isDrawing && (
         <div className="pointer-events-none absolute inset-x-6 bottom-5 border-b border-[#D6DFEE]" />
       )}
     </div>
@@ -136,11 +168,16 @@ const InnerCanvas: React.FC<InnerCanvasProps> = ({ value, onSave, heightClass, o
 export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, value, onChange }) => {
   const [expanded, setExpanded] = useState(false);
   const [draftSig, setDraftSig] = useState<string | undefined>(value);
+  const [canUndoInline, setCanUndoInline] = useState(false);
+  const [canUndoModal, setCanUndoModal] = useState(false);
   const clearInlineRef = useRef<(() => void) | null>(null);
+  const undoInlineRef = useRef<(() => void) | null>(null);
   const clearModalRef = useRef<(() => void) | null>(null);
+  const undoModalRef = useRef<(() => void) | null>(null);
 
   const openModal = () => {
     setDraftSig(value);
+    setCanUndoModal(false);
     setExpanded(true);
   };
 
@@ -151,12 +188,23 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
 
   return (
     <div className="space-y-2">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-sm font-semibold text-[#0F172A] dark:text-white">{label}</p>
           {sublabel && <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] truncate">{sublabel}</p>}
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => undoInlineRef.current?.()}
+            disabled={!canUndoInline}
+            className="min-h-[38px] px-2.5 inline-flex items-center gap-1 rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-xs font-medium text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] disabled:opacity-40 transition-colors whitespace-nowrap shrink-0"
+            title="Batalkan goresan terakhir"
+            aria-label="Urungkan goresan"
+          >
+            <Undo2 className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Undo</span>
+          </button>
           <button
             type="button"
             onClick={openModal}
@@ -183,6 +231,8 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
         onSave={onChange}
         heightClass="h-40"
         onClearRef={clearInlineRef}
+        onUndoRef={undoInlineRef}
+        onCanUndoChange={setCanUndoInline}
       />
 
       <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">
@@ -212,17 +262,30 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({ label, sublabel, val
               onSave={setDraftSig}
               heightClass="h-64 sm:h-72"
               onClearRef={clearModalRef}
+              onUndoRef={undoModalRef}
+              onCanUndoChange={setCanUndoModal}
             />
 
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => clearModalRef.current?.()}
-                className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-medium text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#B91C1C]"
-              >
-                <Eraser className="w-4 h-4" />
-                Bersihkan
-              </button>
+            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => undoModalRef.current?.()}
+                  disabled={!canUndoModal}
+                  className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-medium text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#1E40AF] disabled:opacity-40"
+                >
+                  <Undo2 className="w-4 h-4" />
+                  Undo
+                </button>
+                <button
+                  type="button"
+                  onClick={() => clearModalRef.current?.()}
+                  className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-medium text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#B91C1C]"
+                >
+                  <Eraser className="w-4 h-4" />
+                  Bersihkan
+                </button>
+              </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"

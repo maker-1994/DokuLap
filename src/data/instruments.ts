@@ -82,14 +82,3 @@ export function createEvaluationItemsForType(type: VisitType): EvaluationItem[] 
     catatan: '',
   }));
 }
-
-export const PHOTO_CATEGORIES = [
-  'Tampak Depan Satuan',
-  'Kegiatan Bermain-Belajar',
-  'Ruang Kelas / Sentra',
-  'APE Dalam & Luar Ruang',
-  'Sanitasi Ramah Anak',
-  'Dokumen / Administrasi',
-  'Pertemuan / Koordinasi',
-  'Lainnya',
-];

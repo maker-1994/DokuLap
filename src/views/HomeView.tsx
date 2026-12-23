@@ -35,13 +35,6 @@ const JENJANG_META: Record<string, { label: string; color: string; gradientTo: s
   SKB: { label: 'Sanggar Kegiatan Belajar', color: '#334155', gradientTo: '#64748B' },
 };
 
-const VISIT_TYPE_COLORS: Record<string, { color: string; gradientTo: string }> = {
-  'Monitoring Pembelajaran': { color: '#1E40AF', gradientTo: '#3B82F6' },
-  'Verifikasi Sarana Prasarana': { color: '#EA580C', gradientTo: '#FB923C' },
-  'Evaluasi Sarana Prasarana': { color: '#D97706', gradientTo: '#FBBF24' },
-  'Supervisi Kelembagaan': { color: '#1D4ED8', gradientTo: '#60A5FA' },
-  Lainnya: { color: '#475569', gradientTo: '#94A3B8' },
-};
 
 interface HomeViewProps {
   schools: School[];
@@ -64,6 +57,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const completedCount = visits.filter((v) => v.status === 'selesai').length;
   const draftCount = visits.filter((v) => v.status === 'draft').length;
+  const archivedCount = visits.filter((v) => Boolean(v.cloudArchive)).length;
   const photoCount = visits.reduce((acc, v) => acc + v.photos.length, 0);
   const recentVisits = visits.slice(0, 5);
 
@@ -130,22 +124,6 @@ export const HomeView: React.FC<HomeViewProps> = ({
     return months;
   }, [visits]);
 
-  const visitTypeDistribution = useMemo(() => {
-    const counts = new Map<VisitType, number>();
-    VISIT_TYPES.forEach((vt) => counts.set(vt.id, 0));
-    visits.forEach((v) => {
-      counts.set(v.jenisKunjungan, (counts.get(v.jenisKunjungan) || 0) + 1);
-    });
-    return VISIT_TYPES.map((vt) => ({
-      id: vt.id,
-      label: vt.label,
-      value: counts.get(vt.id) || 0,
-      color: VISIT_TYPE_COLORS[vt.id]?.color || '#1E40AF',
-      gradientTo: VISIT_TYPE_COLORS[vt.id]?.gradientTo || '#3B82F6',
-      onClick: () => onStartVisit(vt.id),
-    }));
-  }, [visits, onStartVisit]);
-
   const ringSegments =
     evalSummary.total > 0
       ? [
@@ -187,11 +165,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <p className="text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA]">
               DiLap-TiSu · <span className="text-[#EA580C] dark:text-[#FB923C]">Dokumentasi Lapangan Tiap Sudut · PAUD &amp; Nonformal</span>
             </p>
-            <h1 className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-white text-balance leading-[1.18]">
-              {inspectorName
-                ? `Selamat bertugas, ${inspectorName}`
-                : 'Dokumentasi kunjungan TK, KB, SPS, TPA & PKBM/SKB dalam satu ruang kerja'}
-            </h1>
+            {inspectorName && (
+              <h1 className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-white text-balance leading-[1.18]">
+                {`Selamat bertugas, ${inspectorName}`}
+              </h1>
+            )}
             <p className="text-sm sm:text-[15px] text-[#4E5D78] dark:text-[#A0AEC0] max-w-[60ch] leading-relaxed">
               Pantau capaian lapangan, rekam bukti foto, dikte suara, verifikasi GPS, tanda tangan digital, hingga terbitkan PDF resmi lengkap dengan dasar kegiatan dan kop dinas.
             </p>
@@ -294,8 +272,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               style={{ width: `${completionPct}%` }}
             />
           </div>
-          <p className="text-[11px] text-[#64748B] dark:text-[#8A9BB8] mt-2 tabular-nums">
-            {completionPct}% dari total laporan
+          <p className="text-[11px] text-[#64748B] dark:text-[#8A9BB8] mt-2 tabular-nums truncate">
+            {completionPct}% selesai{archivedCount > 0 ? ` · ${archivedCount} di Drive` : ''}
           </p>
         </button>
 
@@ -385,8 +363,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       </div>
 
       {/* Oval Charts Row 2 */}
-      <div className="anim-fade-up-d3 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        <section className="lg:col-span-6 rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 space-y-4">
+      <div className="anim-fade-up-d3 grid grid-cols-1 gap-4 sm:gap-5">
+        <section className="rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
@@ -419,33 +397,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             }))}
           />
         </section>
-
-        <section className="lg:col-span-6 rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
-                Distribusi Jenis Kunjungan
-              </h2>
-              <p className="text-xs text-[#64748B] dark:text-[#8A9BB8] mt-0.5">
-                Ketuk salah satu baris untuk langsung mencatat kunjungan baru.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenHistory}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#EA580C] dark:text-[#FB923C] hover:underline whitespace-nowrap shrink-0"
-            >
-              Riwayat
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          <OvalHorizontalBarChart unit="x" items={visitTypeDistribution} />
-        </section>
       </div>
 
       {/* Operational Bottom Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <div className="anim-fade-up-d4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         <section className="lg:col-span-5 space-y-4">
           <div className="rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E9EEF7] dark:border-[#1E2B45]">

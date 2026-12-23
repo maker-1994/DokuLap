@@ -11,17 +11,19 @@ import {
   Eye,
   FileDown,
   Loader2,
+  Smartphone,
 } from 'lucide-react';
 import type { InspectorSettings } from '../types';
 import { DEFAULT_PDF_FORMAT, estimateStorageUsage } from '../lib/db';
 import { exportFullBackup, importFullBackup } from '../lib/backup';
-import { useOnlineStatus } from '../lib/pwa';
+import { useOnlineStatus, usePWAInstall } from '../lib/pwa';
 import { createSampleVisitForPreview, generateVisitPDF, triggerBlobDownload } from '../lib/pdf';
 import { SignaturePad } from '../components/SignaturePad';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { CloudSyncCard } from '../components/CloudSyncCard';
 import { ReportPreviewModal } from '../components/ReportPreviewModal';
+import { InstallGuideModal } from '../components/InstallGuideModal';
 
 interface SettingsViewProps {
   settings: InspectorSettings;
@@ -55,10 +57,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [saving, setSaving] = useState(false);
   const [storageInfo, setStorageInfo] = useState<{ usageMB: number; quotaMB: number } | null>(null);
   const [showPreview, setShowPreview] = useState(false);
+  const [showInstallGuide, setShowInstallGuide] = useState(false);
   const [previewBusy, setPreviewBusy] = useState(false);
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
   const isOnline = useOnlineStatus();
+  const { isInstallable, platform, install } = usePWAInstall();
 
   useEffect(() => {
     setForm({
@@ -202,7 +206,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ThemeToggle theme={theme} onToggle={onToggleTheme} showLabel />
-          <PWAInstallButton variant="card" />
+          <button
+            type="button"
+            onClick={() => setShowInstallGuide(true)}
+            className="min-h-[40px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#D1DDF7] dark:border-[#243761] bg-[#EEF3FF] dark:bg-[#162445] text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363] transition-colors whitespace-nowrap"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            <span>Panduan Instal</span>
+          </button>
+          <PWAInstallButton variant="card" onNotify={onNotify} />
         </div>
       </section>
 
@@ -816,6 +828,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <ReportPreviewModal
           settings={form}
           onClose={() => setShowPreview(false)}
+          onNotify={onNotify}
+        />
+      )}
+
+      {/* Multi-device Install Guide Modal */}
+      {showInstallGuide && (
+        <InstallGuideModal
+          initialPlatform={platform}
+          isInstallable={isInstallable}
+          onInstallNow={install}
+          onClose={() => setShowInstallGuide(false)}
           onNotify={onNotify}
         />
       )}

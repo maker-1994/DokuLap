@@ -360,3 +360,35 @@ export function exportVisitsRecapToExcel(visits: VisitRecord[]): void {
   const stamp = new Date().toISOString().slice(0, 10);
   XLSX.writeFile(wb, `Rekap_DiLap-TiSu_${stamp}.xlsx`);
 }
+
+export function exportSchoolsToExcel(schools: School[]): void {
+  const rows = schools.map((s) => ({
+    NPSN: s.npsn,
+    'Nama Satuan Pendidikan': s.nama,
+    'Bentuk Pendidikan': s.bentukPendidikan,
+    'Status Sekolah': s.statusSekolah,
+    'Alamat Jalan': s.alamat,
+    'Desa/Kelurahan': s.desaKelurahan,
+    Kecamatan: s.kecamatan,
+    'Kabupaten/Kota': s.kabupatenKota,
+    Provinsi: s.provinsi,
+    'Nama Kepala Sekolah': s.kepalaSekolah,
+    'NIP Kepala Sekolah': s.nipKepalaSekolah,
+    Akreditasi: s.akreditasi,
+    Lintang: s.lintang ?? '',
+    Bujur: s.bujur ?? '',
+    'Nomor Telepon': s.telepon,
+    Email: s.email,
+  }));
+
+  const ws = XLSX.utils.json_to_sheet(rows);
+  ws['!cols'] = [
+    { wch: 12 }, { wch: 30 }, { wch: 16 }, { wch: 14 }, { wch: 28 },
+    { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 16 }, { wch: 26 },
+    { wch: 22 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 16 }, { wch: 26 },
+  ];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Master Satuan');
+  const stamp = new Date().toISOString().slice(0, 10);
+  XLSX.writeFile(wb, `Master_Satuan_DiLap-TiSu_${stamp}.xlsx`);
+}

@@ -361,21 +361,23 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
                 Dokumentasi Foto ({visit.photos.length})
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {visit.photos.map((p) => (
+                {visit.photos.map((p, idx) => (
                   <figure
                     key={p.id}
                     className="rounded-xl overflow-hidden border border-[#DDE4F0] dark:border-[#1E2B45] bg-[#F4F6FB] dark:bg-[#0B1222]"
                   >
                     <img
                       src={p.dataUrl}
-                      alt={p.caption || p.kategori}
+                      alt={p.caption || `Foto dokumentasi ${idx + 1}`}
                       className="w-full h-44 object-cover bg-[#E3EAF6]"
                     />
-                    <figcaption className="p-2.5 text-xs">
-                      <p className="font-semibold text-[#0F172A] dark:text-white">{p.kategori}</p>
-                      {p.caption && (
-                        <p className="text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">{p.caption}</p>
-                      )}
+                    <figcaption className="p-2.5 text-xs space-y-0.5">
+                      <p className="font-semibold text-[#0F172A] dark:text-white">
+                        Foto {idx + 1}
+                      </p>
+                      <p className="text-[#4E5D78] dark:text-[#94A3B8]">
+                        {p.caption?.trim() || 'Tanpa keterangan'}
+                      </p>
                     </figcaption>
                   </figure>
                 ))}

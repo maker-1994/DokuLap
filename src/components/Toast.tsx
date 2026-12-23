@@ -32,19 +32,25 @@ export const Toast: React.FC<ToastProps> = ({ toast, onDismiss }) => {
   return (
     <div className="fixed top-16 sm:top-5 right-4 left-4 sm:left-auto sm:max-w-md z-[60] pointer-events-none">
       <div
+        key={toast.id}
         role="status"
-        className={`anim-toast-in pointer-events-auto flex items-start gap-3 rounded-xl px-4 py-3 shadow-xl ${styles}`}
+        className={`anim-toast-in pointer-events-auto relative overflow-hidden rounded-xl shadow-xl border border-white/15 ${styles}`}
       >
-        <Icon className="w-5 h-5 shrink-0 mt-0.5" />
-        <p className="text-sm font-medium leading-snug flex-1">{toast.text}</p>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="shrink-0 opacity-80 hover:opacity-100 p-0.5"
-          aria-label="Tutup pemberitahuan"
-        >
-          <X className="w-4 h-4" />
-        </button>
+        <div className="flex items-start gap-3 px-4 py-3">
+          <Icon className="w-5 h-5 shrink-0 mt-0.5" />
+          <p className="text-sm font-medium leading-snug flex-1">{toast.text}</p>
+          <button
+            type="button"
+            onClick={onDismiss}
+            className="shrink-0 opacity-80 hover:opacity-100 p-0.5 transition-opacity"
+            aria-label="Tutup pemberitahuan"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="h-[3px] w-full bg-black/15">
+          <div className="anim-toast-progress h-full w-full bg-white/70" />
+        </div>
       </div>
     </div>
   );

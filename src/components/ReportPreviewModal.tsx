@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { X, FileDown, FileText, Eye, Loader2 } from 'lucide-react';
-import type { InspectorSettings } from '../types';
+import type { InspectorSettings, VisitRecord } from '../types';
 import { DEFAULT_PDF_FORMAT } from '../lib/db';
 import { createSampleVisitForPreview, generateVisitPDF, triggerBlobDownload } from '../lib/pdf';
 import { formatCoords, formatDistance } from '../lib/geo';
@@ -8,12 +8,14 @@ import { formatIndonesianDate } from '../lib/image';
 
 interface ReportPreviewModalProps {
   settings: InspectorSettings;
+  visitOverride?: VisitRecord;
   onClose: () => void;
   onNotify: (type: 'success' | 'error' | 'info', text: string) => void;
 }
 
 export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
   settings,
+  visitOverride,
   onClose,
   onNotify,
 }) => {
@@ -26,7 +28,11 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
     () => ({ ...DEFAULT_PDF_FORMAT, ...(settings.pdfFormat || {}) }),
     [settings.pdfFormat]
   );
-  const sample = useMemo(() => createSampleVisitForPreview(settings), [settings]);
+  const sample = useMemo(
+    () => visitOverride ?? createSampleVisitForPreview(settings),
+    [visitOverride, settings]
+  );
+  const isLive = Boolean(visitOverride);
 
   useEffect(() => {
     let active = true;
@@ -60,8 +66,8 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
     setDownloading(true);
     try {
       const { blob, filename } = await generateVisitPDF(sample, settings);
-      triggerBlobDownload(blob, `Contoh_${filename}`);
-      onNotify('success', 'Contoh laporan PDF berhasil diunduh.');
+      triggerBlobDownload(blob, isLive ? filename : `Contoh_${filename}`);
+      onNotify('success', isLive ? 'Laporan PDF berhasil diunduh.' : 'Contoh laporan PDF berhasil diunduh.');
     } catch (err) {
       onNotify('error', (err as Error).message);
     } finally {
@@ -110,10 +116,14 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 bg-white dark:bg-[#0F172A] border-b border-[#DDE4F0] dark:border-[#1E2B45]">
           <div className="min-w-0">
             <h3 className="text-sm font-bold text-[#0F172A] dark:text-white truncate">
-              Preview Format Laporan ({fmt.ukuranKertas.toUpperCase()} — Data Contoh)
+              {isLive
+                ? `Preview Laporan (${fmt.ukuranKertas.toUpperCase()} — ${sample.schoolSnapshot.nama})`
+                : `Preview Format Laporan (${fmt.ukuranKertas.toUpperCase()} — Data Contoh)`}
             </h3>
             <p className="text-[11px] text-[#4E5D78] dark:text-[#94A3B8] truncate">
-              Menampilkan pengaturan terbaru Anda termasuk kop surat, dasar kegiatan, evaluasi, tanda tangan &amp; lampiran foto.
+              {isLive
+                ? 'Periksa seluruh isi laporan sebelum mengunduh atau membagikan PDF.'
+                : 'Menampilkan pengaturan terbaru Anda termasuk kop surat, dasar kegiatan, evaluasi, tanda tangan & lampiran foto.'}
             </p>
           </div>
 
@@ -152,7 +162,7 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
               className="min-h-[36px] px-3 inline-flex items-center gap-1.5 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#173082] disabled:opacity-60 whitespace-nowrap"
             >
               {downloading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <FileDown className="w-3.5 h-3.5" />}
-              <span className="hidden sm:inline">Unduh Contoh PDF</span>
+              <span className="hidden sm:inline">{isLive ? 'Unduh PDF' : 'Unduh Contoh PDF'}</span>
             </button>
 
             <button
@@ -556,7 +566,10 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
                           </div>
                           <figcaption className="bg-[#F1F5F9] border-t border-[#CBD5E1] px-2.5 py-2 text-[10px] space-y-0.5">
                             <p className="font-bold text-[#0F172A]">
-                              Gambar {idx + 1}. {photo.kategori} — <span className="font-normal">{photo.caption}</span>
+                              Gambar {idx + 1}.{' '}
+                              <span className="font-normal">
+                                {photo.caption?.trim() || 'Dokumentasi lapangan'}
+                              </span>
                             </p>
                             <p className="text-[9px] text-[#475569] font-mono">
                               {new Date(photo.takenAt).toLocaleString('id-ID', {

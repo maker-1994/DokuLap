@@ -5,10 +5,13 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+export type DevicePlatform = 'android' | 'ios' | 'desktop';
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isIOS, setIsIOS] = useState(false);
+  const [platform, setPlatform] = useState<DevicePlatform>('android');
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -16,6 +19,8 @@ export function usePWAInstall() {
     try {
       const isStandalone =
         window.matchMedia?.('(display-mode: standalone)')?.matches ||
+        window.matchMedia?.('(display-mode: window-controls-overlay)')?.matches ||
+        window.matchMedia?.('(display-mode: fullscreen)')?.matches ||
         (window.navigator as unknown as { standalone?: boolean })?.standalone === true;
       setIsInstalled(Boolean(isStandalone));
     } catch {
@@ -24,9 +29,15 @@ export function usePWAInstall() {
 
     try {
       const userAgent = window.navigator?.userAgent?.toLowerCase() ?? '';
-      setIsIOS(/iphone|ipad|ipod/.test(userAgent));
+      const ios =
+        /iphone|ipad|ipod/.test(userAgent) ||
+        (userAgent.includes('macintosh') && (navigator.maxTouchPoints || 0) > 1);
+      const android = /android/.test(userAgent);
+      setIsIOS(ios);
+      setPlatform(ios ? 'ios' : android ? 'android' : 'desktop');
     } catch {
       setIsIOS(false);
+      setPlatform('android');
     }
 
     const handleBeforeInstallPrompt = (e: Event) => {
@@ -78,8 +89,36 @@ export function usePWAInstall() {
     isInstallable: !!deferredPrompt,
     isInstalled,
     isIOS,
+    platform,
     install,
   };
+}
+
+export async function copyTextToClipboard(text: string): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // Fallback below
+    }
+  }
+  if (typeof document === 'undefined') return false;
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    textarea.style.left = '-9999px';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 export function useOnlineStatus() {
