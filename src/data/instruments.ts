@@ -47,15 +47,13 @@ const TEMPLATES: Record<VisitType, string[]> = {
     'Ketersediaan fasilitas sanitasi / jamban layak & tempat cuci tangan',
     'Ketersediaan sumber air bersih, pencahayaan, dan ventilasi ruang belajar',
     'Keamanan lingkungan satuan (pagar, lantai tidak licin, sudut aman, instalasi listrik)',
-    'Ketersediaan sudut baca / perpustakaan, perlengkapan P3K/UKS, serta ruang pendidik',
-  ],
+     ],
   'Evaluasi Sarana Prasarana': [
     'Kelayakan struktur bangunan (atap, plafon, dinding, lantai, pintu, jendela)',
     'Optimalisasi pemanfaatan ruang kelas, ruang praktik, dan halaman satuan',
     'Kondisi saluran drainase, kebersihan halaman, dan pengelolaan sampah',
     'Ketertiban buku inventaris sarana prasarana serta jadwal perawatan',
     'Identifikasi kebutuhan mendesak rehabilitasi atau pengadaan sarana baru',
-    'Kesesuaian usulan bantuan sarana prasarana dengan prioritas layanan PAUD & Nonformal',
   ],
   'Supervisi Kelembagaan': [
     'Ketersediaan dokumen perencanaan lembaga (RKS/RKT, KOSP, dan RKAS)',
