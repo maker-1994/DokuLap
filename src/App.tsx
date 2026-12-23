@@ -147,7 +147,7 @@ export default function App() {
         if (!silent) {
           notify(
             'success',
-            `Sinkron Sheets selesai: ${res.pulled} ditarik, ${res.pushed} dikirim, ${res.deleted} dihapus.`
+            `Sinkron Database selesai: ${res.pulled} ditarik, ${res.pushed} dikirim, ${res.deleted} dihapus.`
           );
         }
       } catch (err) {
@@ -237,11 +237,19 @@ export default function App() {
     setSchoolModalOpen(false);
     setEditingSchool(null);
     notify('success', `Data ${school.nama} berhasil disimpan.`);
+    const cfg = loadCloudConfig();
+    if (isOnline && cfg.autoSyncSchools && isCloudConfigured(cfg)) {
+      void handleSyncSheets(true);
+    }
   };
 
   const handleBulkImportSchools = async (list: School[]) => {
     const res = await bulkUpsertSchools(list);
     setSchools(await getAllSchools());
+    const cfg = loadCloudConfig();
+    if (isOnline && cfg.autoSyncSchools && isCloudConfigured(cfg)) {
+      void handleSyncSheets(true);
+    }
     return res;
   };
 
@@ -253,6 +261,10 @@ export default function App() {
     await deleteSchool(id);
     setSchools(await getAllSchools());
     notify('info', 'Data satuan dihapus dari perangkat.');
+    const cfg = loadCloudConfig();
+    if (isOnline && cfg.autoSyncSchools && isCloudConfigured(cfg)) {
+      void handleSyncSheets(true);
+    }
   };
 
   const handleSaveSettings = async (next: InspectorSettings) => {

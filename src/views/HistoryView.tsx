@@ -6,12 +6,15 @@ import {
   ChevronRight,
   Loader2,
   ClipboardList,
+  CheckCircle2,
+  Eye,
 } from 'lucide-react';
 import type { InspectorSettings, VisitRecord } from '../types';
 import { VISIT_TYPES } from '../data/instruments';
 import { formatIndonesianDateShort } from '../lib/image';
 import { exportVisitsRecapToExcel } from '../lib/excel';
 import { generateVisitPDF, triggerBlobDownload } from '../lib/pdf';
+import { ReportPreviewModal } from '../components/ReportPreviewModal';
 
 interface HistoryViewProps {
   visits: VisitRecord[];
@@ -32,6 +35,7 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
   const [statusFilter, setStatusFilter] = useState<'semua' | 'selesai' | 'draft'>('semua');
   const [typeFilter, setTypeFilter] = useState<string>('Semua');
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const useReportNumber = settings.pdfFormat?.tampilkanNomorSurat !== false;
 
   const filtered = useMemo(() => {
@@ -78,19 +82,29 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             {visits.filter((v) => v.status === 'draft').length} draft
           </p>
         </div>
-        {visits.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => {
-              exportVisitsRecapToExcel(filtered);
-              onNotify('success', 'Rekap kunjungan berhasil diekspor ke Excel.');
-            }}
-            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] whitespace-nowrap shrink-0"
+            onClick={() => setShowPreview(true)}
+            className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#D1DDF7] dark:border-[#243761] bg-[#EEF3FF] dark:bg-[#162445] text-sm font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363] whitespace-nowrap shrink-0 transition-colors"
           >
-            <FileSpreadsheet className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
-            <span>Ekspor Rekap Excel</span>
+            <Eye className="w-4 h-4" />
+            <span>Preview Format</span>
           </button>
-        )}
+          {visits.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                exportVisitsRecapToExcel(filtered);
+                onNotify('success', 'Rekap kunjungan berhasil diekspor ke Excel.');
+              }}
+              className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847] whitespace-nowrap shrink-0"
+            >
+              <FileSpreadsheet className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
+              <span>Ekspor Rekap Excel</span>
+            </button>
+          )}
+        </div>
       </div>
 
       {visits.length > 0 && (
@@ -211,6 +225,11 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
                       {v.nomorSuratTugas ? `ST: ${v.nomorSuratTugas} · ` : ''}
                       {v.photos.length} foto · {v.lokasiGPS ? 'GPS Terverifikasi' : 'Tanpa GPS'} ·{' '}
                       {v.tandaTanganKepsek ? 'TTD Kepsek' : 'Belum TTD'}
+                      {v.cloudArchive ? (
+                        <span className="inline-flex items-center gap-1 ml-1.5 text-[#1E40AF] dark:text-[#60A5FA] font-semibold">
+                          · <CheckCircle2 className="w-3 h-3 inline" /> Drive
+                        </span>
+                      ) : null}
                     </p>
                   </div>
 
@@ -235,6 +254,14 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
             })
           )}
         </div>
+      )}
+
+      {showPreview && (
+        <ReportPreviewModal
+          settings={settings}
+          onClose={() => setShowPreview(false)}
+          onNotify={onNotify}
+        />
       )}
     </div>
   );

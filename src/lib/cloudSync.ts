@@ -222,7 +222,7 @@ export async function testCloudConnection(config: CloudSyncConfig): Promise<{
   };
   saveCloudConfig(next);
   return {
-    spreadsheetName: res.spreadsheetName || 'Google Sheets',
+    spreadsheetName: res.spreadsheetName || 'Database',
     driveFolderName: res.driveFolderName || 'Google Drive',
     driveFolderUrl: res.driveFolderUrl || '',
     totalSchools: res.totalSchools ?? 0,
@@ -230,7 +230,10 @@ export async function testCloudConnection(config: CloudSyncConfig): Promise<{
   };
 }
 
-export async function syncSchoolsWithSheets(configInput?: CloudSyncConfig): Promise<{
+export async function syncSchoolsWithSheets(
+  configInput?: CloudSyncConfig,
+  options?: { forceFullPull?: boolean }
+): Promise<{
   pushed: number;
   pulled: number;
   deleted: number;
@@ -263,7 +266,7 @@ export async function syncSchoolsWithSheets(configInput?: CloudSyncConfig): Prom
   // 2. Push data satuan lokal yang ada (upsert by NPSN dengan Last-Write-Wins)
   const localSchools = await getAllSchools();
   let pushedCount = 0;
-  if (localSchools.length > 0) {
+  if (localSchools.length > 0 && !options?.forceFullPull) {
     const pushRes = await postAppsScript<PushSchoolsResponse>(
       config,
       {
@@ -275,12 +278,12 @@ export async function syncSchoolsWithSheets(configInput?: CloudSyncConfig): Prom
     pushedCount = (pushRes.added || 0) + (pushRes.updated || 0);
   }
 
-  // 3. Pull seluruh perubahan dari Google Sheets (inkremental jika sudah pernah sync)
+  // 3. Pull seluruh perubahan dari Database (inkremental jika sudah pernah sync)
   const pullRes = await postAppsScript<PullSchoolsResponse>(
     config,
     {
       action: 'pullSchools',
-      since: config.lastSyncedAt || '',
+      since: options?.forceFullPull ? '' : config.lastSyncedAt || '',
     },
     25000
   );

@@ -9,7 +9,6 @@ import {
   ImagePlus,
   Trash2,
   Eye,
-  X,
   FileDown,
   Loader2,
 } from 'lucide-react';
@@ -22,6 +21,7 @@ import { SignaturePad } from '../components/SignaturePad';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { CloudSyncCard } from '../components/CloudSyncCard';
+import { ReportPreviewModal } from '../components/ReportPreviewModal';
 
 interface SettingsViewProps {
   settings: InspectorSettings;
@@ -54,7 +54,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   });
   const [saving, setSaving] = useState(false);
   const [storageInfo, setStorageInfo] = useState<{ usageMB: number; quotaMB: number } | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [showPreview, setShowPreview] = useState(false);
   const [previewBusy, setPreviewBusy] = useState(false);
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
   const logoInputRef = useRef<HTMLInputElement | null>(null);
@@ -70,12 +70,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   useEffect(() => {
     estimateStorageUsage().then(setStorageInfo);
   }, []);
-
-  useEffect(() => {
-    return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-    };
-  }, [previewUrl]);
 
   const updatePdf = <K extends keyof InspectorSettings['pdfFormat']>(
     key: K,
@@ -125,18 +119,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     reader.readAsDataURL(file);
   };
 
-  const handlePreviewPDF = async () => {
-    setPreviewBusy(true);
-    try {
-      const sample = createSampleVisitForPreview(form);
-      const { blob } = await generateVisitPDF(sample, form);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      setPreviewUrl(URL.createObjectURL(blob));
-    } catch (err) {
-      onNotify('error', `Gagal membuat pratinjau: ${(err as Error).message}`);
-    } finally {
-      setPreviewBusy(false);
-    }
+  const handlePreviewPDF = () => {
+    setShowPreview(true);
   };
 
   const handleDownloadSample = async () => {
@@ -238,11 +222,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               <button
                 type="button"
                 onClick={handlePreviewPDF}
-                disabled={previewBusy}
                 className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-lg bg-[#EEF3FF] dark:bg-[#162445] text-[#1E40AF] dark:text-[#60A5FA] text-xs font-semibold hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363] whitespace-nowrap"
               >
-                {previewBusy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Eye className="w-3.5 h-3.5" />}
-                <span>Pratinjau PDF</span>
+                <Eye className="w-3.5 h-3.5" />
+                <span>Preview Laporan</span>
               </button>
               <button
                 type="button"
@@ -436,9 +419,24 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         {/* Format & Tata Letak Laporan PDF Dinas */}
         <section className={`${cardCls} space-y-4`}>
-          <h2 className="text-sm font-bold text-[#0F172A] dark:text-white">
-            Format & Tata Letak Laporan PDF Dinas
-          </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h2 className="text-sm font-bold text-[#0F172A] dark:text-white">
+                Format &amp; Tata Letak Laporan PDF Dinas
+              </h2>
+              <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">
+                Coba lihat hasil tata letak lengkap menggunakan data contoh sebelum mencetak laporan.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handlePreviewPDF}
+              className="anim-btn-sheen min-h-[40px] px-4 inline-flex items-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#173082] whitespace-nowrap"
+            >
+              <Eye className="w-4 h-4" />
+              <span>Preview dengan Data Contoh</span>
+            </button>
+          </div>
 
           <div>
             <label className={labelCls}>Judul Dokumen Laporan</label>
@@ -764,7 +762,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </button>
       </form>
 
-      {/* Cloud Sync (Google Sheets & Drive via Apps Script) */}
+      {/* Cloud Sync (Database & Drive via Apps Script) */}
       <CloudSyncCard
         cardCls={cardCls}
         inputCls={inputCls}
@@ -813,38 +811,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </section>
 
-      {/* Live PDF Preview Modal */}
-      {previewUrl && (
-        <div className="anim-backdrop-in fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="anim-modal-in w-full max-w-4xl h-[88vh] bg-white dark:bg-[#0F172A] rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#DDE4F0] dark:border-[#1E2B45]">
-              <div>
-                <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
-                  Pratinjau Format Laporan Dinas ({fmt.ukuranKertas.toUpperCase()})
-                </h3>
-                <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">
-                  Tampilan ini menggunakan pengaturan terbaru sebelum Anda menyimpannya.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  URL.revokeObjectURL(previewUrl);
-                  setPreviewUrl(null);
-                }}
-                className="min-h-[40px] min-w-[40px] flex items-center justify-center rounded-xl text-[#4E5D78] dark:text-[#94A3B8] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847]"
-                aria-label="Tutup pratinjau"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-            <iframe
-              src={previewUrl}
-              title="Pratinjau PDF Laporan Dinas"
-              className="w-full flex-1 bg-[#E6ECF5]"
-            />
-          </div>
-        </div>
+      {/* Live Report Preview Modal (Paper + Real PDF) */}
+      {showPreview && (
+        <ReportPreviewModal
+          settings={form}
+          onClose={() => setShowPreview(false)}
+          onNotify={onNotify}
+        />
       )}
     </div>
   );

@@ -171,6 +171,18 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
               )}
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {visit.cloudArchive?.pdfUrl && (
+                <a
+                  href={visit.cloudArchive.pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="min-h-[38px] px-3 inline-flex items-center gap-1.5 rounded-xl border border-[#DDE4F0] dark:border-[#263859] text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#EEF3FF] dark:hover:bg-[#162445] whitespace-nowrap"
+                >
+                  <FileDown className="w-3.5 h-3.5" />
+                  <span>PDF Drive</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
               {visit.cloudArchive?.folderUrl && (
                 <a
                   href={visit.cloudArchive.folderUrl}

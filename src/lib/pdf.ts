@@ -43,8 +43,17 @@ function hexToRgb(hex: string): [number, number, number] {
   return [30, 64, 175];
 }
 
-function detectImageFormat(dataUrl: string): 'PNG' | 'JPEG' {
+function tintWithWhite(rgb: [number, number, number], factor = 0.92): [number, number, number] {
+  return [
+    Math.round(rgb[0] + (255 - rgb[0]) * factor),
+    Math.round(rgb[1] + (255 - rgb[1]) * factor),
+    Math.round(rgb[2] + (255 - rgb[2]) * factor),
+  ];
+}
+
+function detectImageFormat(dataUrl: string): 'PNG' | 'JPEG' | 'WEBP' {
   if (dataUrl.startsWith('data:image/png')) return 'PNG';
+  if (dataUrl.startsWith('data:image/webp')) return 'WEBP';
   return 'JPEG';
 }
 
@@ -54,83 +63,93 @@ export async function generateVisitPDF(
 ): Promise<{ blob: Blob; filename: string }> {
   const fmt = { ...DEFAULT_PDF_FORMAT, ...(settings.pdfFormat || {}) };
   const accent = hexToRgb(fmt.warnaAksen);
+  const accentTint = tintWithWhite(accent, 0.93);
+  const ink: [number, number, number] = [15, 23, 42]; // Slate 900
+  const muted: [number, number, number] = [71, 85, 105]; // Slate 600
+  const border: [number, number, number] = [203, 213, 225]; // Slate 300
+  const labelBg: [number, number, number] = [241, 245, 249]; // Slate 100
+  const zebraBg: [number, number, number] = [248, 250, 252]; // Slate 50
+
   const paperFormat: [number, number] | 'a4' =
     fmt.ukuranKertas === 'f4' ? [215, 330] : 'a4';
 
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: paperFormat }) as LastAutoTableDoc;
   const pageWidth = doc.internal.pageSize.getWidth();
   const pageHeight = doc.internal.pageSize.getHeight();
-  const margin = 15;
+  const margin = 16;
   const contentWidth = pageWidth - margin * 2;
-  let y = 13;
+  let y = 14;
 
-  // Top accent bar
-  doc.setFillColor(accent[0], accent[1], accent[2]);
-  doc.rect(0, 0, pageWidth, 3.5, 'F');
-
-  // Kop Surat with optional Logo Perangkat Daerah
+  // ==================== KOP SURAT RESMI ====================
   const hasLogo = Boolean(fmt.logoDataUrl);
-  const logoMaxW = Math.min(30, Math.max(14, fmt.logoWidthMm || 18));
+  const logoMaxW = Math.min(28, Math.max(14, fmt.logoWidthMm || 19));
   const logoMaxH = 24;
-  let kopTextStartX = margin;
-  let kopTextWidth = contentWidth;
-  let kopCenterX = pageWidth / 2;
+  let drawLogoW = 0;
+  let drawLogoH = 0;
+  let logoReady = false;
 
   if (hasLogo && fmt.logoDataUrl) {
     try {
       const dims = await getImageDimensions(fmt.logoDataUrl);
       const ratio = Math.min(logoMaxW / dims.width, logoMaxH / dims.height);
-      const drawW = dims.width * ratio;
-      const drawH = dims.height * ratio;
-      doc.addImage(
-        fmt.logoDataUrl,
-        detectImageFormat(fmt.logoDataUrl),
-        margin,
-        y + 1,
-        drawW,
-        drawH,
-        undefined,
-        'FAST'
-      );
-      if (fmt.perataanKop === 'left') {
-        kopTextStartX = margin + drawW + 5;
-        kopTextWidth = contentWidth - drawW - 5;
-      } else {
-        kopCenterX = margin + drawW + (contentWidth - drawW) / 2;
-        kopTextWidth = contentWidth - drawW - 4;
-      }
+      drawLogoW = dims.width * ratio;
+      drawLogoH = dims.height * ratio;
+      logoReady = true;
     } catch {
-      // Ignore logo render error if invalid
+      logoReady = false;
     }
   }
 
   const align = fmt.perataanKop === 'left' ? 'left' : 'center';
-  const anchorX = fmt.perataanKop === 'left' ? kopTextStartX : kopCenterX;
-  let lineY = y + 4.5;
+  const kopTextStartX = logoReady && align === 'left' ? margin + drawLogoW + 5 : margin;
+  const kopTextWidth =
+    logoReady
+      ? align === 'left'
+        ? contentWidth - drawLogoW - 5
+        : contentWidth - drawLogoW * 2 - 6
+      : contentWidth;
+  // Symmetric centering when centered kop has room on both sides
+  const anchorX =
+    align === 'left'
+      ? kopTextStartX
+      : logoReady && kopTextWidth < 90
+        ? margin + drawLogoW + (contentWidth - drawLogoW) / 2
+        : pageWidth / 2;
+  const finalTextMaxW =
+    align === 'center' && logoReady && kopTextWidth < 90
+      ? contentWidth - drawLogoW - 5
+      : kopTextWidth;
 
-  doc.setTextColor(19, 33, 27);
+  let lineY = y + 4;
+  doc.setTextColor(ink[0], ink[1], ink[2]);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.5);
+  doc.setFontSize(10);
   doc.text((settings.instansiInduk || 'PEMERINTAH DAERAH').toUpperCase(), anchorX, lineY, { align });
-  lineY += 5.5;
+  lineY += 5.6;
 
-  doc.setFontSize(13.5);
+  doc.setFontSize(14);
   doc.setTextColor(accent[0], accent[1], accent[2]);
-  doc.text((settings.namaInstansi || 'DINAS PENDIDIKAN').toUpperCase(), anchorX, lineY, { align });
-  lineY += 4.5;
+  const namaInstansiLines = doc.splitTextToSize(
+    (settings.namaInstansi || 'DINAS PENDIDIKAN').toUpperCase(),
+    finalTextMaxW
+  ).slice(0, 2);
+  doc.text(namaInstansiLines, anchorX, lineY, { align });
+  lineY += namaInstansiLines.length * 5.2;
 
   if (fmt.subJudulInstansi?.trim()) {
-    doc.setFontSize(9);
-    doc.setTextColor(19, 33, 27);
-    doc.text(fmt.subJudulInstansi.trim().toUpperCase(), anchorX, lineY, { align });
-    lineY += 4;
+    doc.setFontSize(9.2);
+    doc.setTextColor(ink[0], ink[1], ink[2]);
+    const subLines = doc.splitTextToSize(fmt.subJudulInstansi.trim().toUpperCase(), finalTextMaxW).slice(0, 2);
+    doc.text(subLines, anchorX, lineY, { align });
+    lineY += subLines.length * 4.2;
   }
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
-  doc.setTextColor(65, 78, 72);
+  doc.setTextColor(muted[0], muted[1], muted[2]);
+
   if (settings.alamatInstansi?.trim()) {
-    const addrLines = doc.splitTextToSize(settings.alamatInstansi.trim(), kopTextWidth).slice(0, 2);
+    const addrLines = doc.splitTextToSize(settings.alamatInstansi.trim(), finalTextMaxW).slice(0, 2);
     doc.text(addrLines, anchorX, lineY, { align });
     lineY += addrLines.length * 3.7;
   }
@@ -146,46 +165,72 @@ export async function generateVisitPDF(
     webEmailParts.push(`Email: ${settings.emailInstansi.trim()}`);
   }
   if (webEmailParts.length > 0) {
-    doc.text(webEmailParts.join('  ·  '), anchorX, lineY, { align });
+    doc.text(webEmailParts.join('   |   '), anchorX, lineY, { align });
     lineY += 3.7;
   } else if (settings.kontakInstansi?.trim() && !settings.telpInstansi?.trim()) {
     doc.text(settings.kontakInstansi.trim(), anchorX, lineY, { align });
     lineY += 3.7;
   }
 
-  y = Math.max(lineY + 2, hasLogo ? y + logoMaxH + 3 : lineY + 2);
+  const kopBottomY = Math.max(lineY + 1.5, logoReady ? y + drawLogoH + 2.5 : lineY + 1.5);
 
-  // Single thick official Kop separator line
+  if (logoReady && fmt.logoDataUrl) {
+    try {
+      const logoY = y + Math.max(0, (kopBottomY - y - 2 - drawLogoH) / 2);
+      const fmtImg = detectImageFormat(fmt.logoDataUrl);
+      doc.addImage(fmt.logoDataUrl, fmtImg === 'WEBP' ? 'JPEG' : fmtImg, margin, logoY, drawLogoW, drawLogoH, undefined, 'FAST');
+    } catch {
+      // Ignore logo render error if invalid
+    }
+  }
+
+  y = kopBottomY + 0.5;
+
+  // Single thick official Kop separator line (per user requirement)
   doc.setDrawColor(accent[0], accent[1], accent[2]);
-  doc.setLineWidth(1.0);
+  doc.setLineWidth(1.05);
   doc.line(margin, y, pageWidth - margin, y);
-  y += 8;
+  y += 8.5;
 
-  // Document Title
+  // ==================== JUDUL DOKUMEN FORMAL ====================
   const jenisLabel =
     visit.jenisKunjungan === 'Lainnya' && visit.jenisKunjunganLainnya
       ? visit.jenisKunjunganLainnya
       : visit.jenisKunjungan;
 
-  doc.setTextColor(19, 33, 27);
+  const judulText = (fmt.judulLaporan || 'LAPORAN DOKUMENTASI KUNJUNGAN LAPANGAN').toUpperCase();
+  doc.setTextColor(ink[0], ink[1], ink[2]);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(11.5);
-  doc.text((fmt.judulLaporan || 'LAPORAN DOKUMENTASI KUNJUNGAN LAPANGAN').toUpperCase(), pageWidth / 2, y, {
-    align: 'center',
-  });
-  y += 4.8;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.8);
-  doc.setTextColor(82, 96, 90);
-  const subTitleText =
-    fmt.tampilkanNomorSurat !== false && visit.nomorLaporan
-      ? `Nomor: ${visit.nomorLaporan}  ·  ${jenisLabel}`
-      : jenisLabel;
-  doc.text(subTitleText, pageWidth / 2, y, {
-    align: 'center',
-  });
-  y += 7;
+  doc.setFontSize(11.8);
+  const titleLines = doc.splitTextToSize(judulText, contentWidth - 10);
+  doc.text(titleLines, pageWidth / 2, y, { align: 'center' });
+  y += (titleLines.length - 1) * 5 + 2;
 
+  // Subtle formal underline beneath main title
+  const maxTitleW = Math.min(
+    contentWidth - 20,
+    Math.max(...titleLines.map((l: string) => doc.getTextWidth(l))) + 6
+  );
+  doc.setDrawColor(ink[0], ink[1], ink[2]);
+  doc.setLineWidth(0.35);
+  doc.line(pageWidth / 2 - maxTitleW / 2, y, pageWidth / 2 + maxTitleW / 2, y);
+  y += 4.5;
+
+  if (fmt.tampilkanNomorSurat !== false && visit.nomorLaporan) {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    doc.setTextColor(ink[0], ink[1], ink[2]);
+    doc.text(`Nomor : ${visit.nomorLaporan}`, pageWidth / 2, y, { align: 'center' });
+    y += 4.2;
+  }
+
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(8.6);
+  doc.setTextColor(muted[0], muted[1], muted[2]);
+  doc.text(`Jenis Kegiatan: ${jenisLabel}`, pageWidth / 2, y, { align: 'center' });
+  y += 7.5;
+
+  // ==================== HELPERS ====================
   let sectionNum = 0;
   const letterFor = () => {
     const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -195,50 +240,59 @@ export async function generateVisitPDF(
   };
 
   const drawSectionHeading = (title: string) => {
-    if (y > pageHeight - 35) {
+    if (y > pageHeight - 40) {
       doc.addPage();
       y = 18;
     }
+    doc.setFillColor(accent[0], accent[1], accent[2]);
+    doc.rect(margin, y - 3.3, 1.3, 4.4, 'F');
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.2);
-    doc.setTextColor(accent[0], accent[1], accent[2]);
-    doc.text(title, margin, y);
-    y += 1.6;
-    doc.setDrawColor(210, 222, 217);
+    doc.setTextColor(ink[0], ink[1], ink[2]);
+    doc.text(title, margin + 3.2, y);
+    y += 2;
+    doc.setDrawColor(border[0], border[1], border[2]);
     doc.setLineWidth(0.3);
     doc.line(margin, y, pageWidth - margin, y);
     y += 3.2;
   };
 
-  // Poin Pertama: Dasar Kegiatan / Kunjungan
+  const s = visit.schoolSnapshot;
+
+  // ==================== A. DASAR KEGIATAN / KUNJUNGAN ====================
   drawSectionHeading(`${letterFor()}. DASAR KEGIATAN / KUNJUNGAN`);
   autoTable(doc, {
     startY: y,
     margin: { left: margin, right: margin },
-    theme: 'grid',
+    theme: 'plain',
     styles: {
-      fontSize: 8.4,
-      cellPadding: 2.5,
-      textColor: [19, 33, 27],
-      lineColor: [224, 230, 227],
-      lineWidth: 0.2,
+      fontSize: 8.5,
+      cellPadding: { top: 2.2, bottom: 2.2, left: 2, right: 2 },
+      textColor: ink,
+      fillColor: accentTint,
       overflow: 'linebreak',
+      valign: 'top',
     },
     columnStyles: {
-      0: { cellWidth: 40, fontStyle: 'bold', fillColor: [246, 248, 247] },
-      1: { cellWidth: contentWidth - 40 },
+      0: { cellWidth: 8, halign: 'center', fontStyle: 'bold', textColor: accent },
+      1: { cellWidth: 37, fontStyle: 'bold' },
+      2: { cellWidth: 4, halign: 'center' },
+      3: { cellWidth: contentWidth - 49 },
     },
     body: [
-      ['Sub Kegiatan', visit.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-'],
-      ['Surat Tugas Nomor', visit.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-'],
+      ['1.', 'Sub Kegiatan', ':', visit.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-'],
+      ['2.', 'Surat Tugas Nomor', ':', visit.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-'],
     ],
+    didDrawPage: undefined,
   });
-  y = (doc.lastAutoTable?.finalY ?? y) + 5.5;
+  const dasarEndY = doc.lastAutoTable?.finalY ?? y;
+  doc.setDrawColor(border[0], border[1], border[2]);
+  doc.setLineWidth(0.25);
+  doc.rect(margin, y, contentWidth, dasarEndY - y);
+  y = dasarEndY + 6;
 
-  // Identitas Satuan Pendidikan (NO guru/siswa/rombel!)
+  // ==================== B. IDENTITAS SATUAN PENDIDIKAN ====================
   drawSectionHeading(`${letterFor()}. IDENTITAS SATUAN PENDIDIKAN`);
-
-  const s = visit.schoolSnapshot;
   const fullAddress = [s.alamat, s.desaKelurahan, s.kecamatan, s.kabupatenKota, s.provinsi]
     .filter(Boolean)
     .join(', ');
@@ -248,36 +302,38 @@ export async function generateVisitPDF(
     margin: { left: margin, right: margin },
     theme: 'grid',
     styles: {
-      fontSize: 8.4,
-      cellPadding: 2.3,
-      textColor: [19, 33, 27],
-      lineColor: [224, 230, 227],
+      fontSize: 8.2,
+      cellPadding: 2.6,
+      textColor: ink,
+      lineColor: border,
       lineWidth: 0.2,
+      valign: 'middle',
+      overflow: 'linebreak',
     },
     columnStyles: {
-      0: { cellWidth: 40, fontStyle: 'bold', fillColor: [246, 248, 247] },
-      1: { cellWidth: contentWidth / 2 - 40 },
-      2: { cellWidth: 34, fontStyle: 'bold', fillColor: [246, 248, 247] },
-      3: { cellWidth: contentWidth / 2 - 34 },
+      0: { cellWidth: 35, fontStyle: 'bold', fillColor: labelBg },
+      1: { cellWidth: contentWidth / 2 - 35 },
+      2: { cellWidth: 31, fontStyle: 'bold', fillColor: labelBg },
+      3: { cellWidth: contentWidth / 2 - 31 },
     },
     body: [
       ['Nama Satuan', s.nama || '-', 'NPSN', s.npsn || '-'],
       ['Jenjang / Status', `${s.bentukPendidikan || '-'} / ${s.statusSekolah || '-'}`, 'Akreditasi', s.akreditasi || '-'],
-      ['Kepala Satuan', visit.kepalaSekolahNama || s.kepalaSekolah || '-', 'NIP Kepsek', visit.kepalaSekolahNip || s.nipKepalaSekolah || '-'],
+      ['Kepala Satuan', visit.kepalaSekolahNama || s.kepalaSekolah || '-', 'NIP Kepala', visit.kepalaSekolahNip || s.nipKepalaSekolah || '-'],
       ['Telepon', s.telepon || '-', 'Email', s.email || '-'],
       [
-        { content: 'Alamat Lengkap', styles: { fontStyle: 'bold', fillColor: [246, 248, 247] } },
+        { content: 'Alamat Lengkap', styles: { fontStyle: 'bold', fillColor: labelBg } },
         { content: fullAddress || '-', colSpan: 3 },
       ],
     ],
   });
-  y = (doc.lastAutoTable?.finalY ?? y) + 5.5;
+  y = (doc.lastAutoTable?.finalY ?? y) + 6;
 
-  // Informasi Kunjungan (+ optional GPS)
+  // ==================== C. INFORMASI KUNJUNGAN & GPS ====================
   drawSectionHeading(
     fmt.tampilkanGPS
-      ? `${letterFor()}. INFORMASI KUNJUNGAN & VERIFIKASI LOKASI (GPS)`
-      : `${letterFor()}. INFORMASI KUNJUNGAN`
+      ? `${letterFor()}. PELAKSANAAN KUNJUNGAN & VERIFIKASI LOKASI (GPS)`
+      : `${letterFor()}. PELAKSANAAN KUNJUNGAN`
   );
 
   const gpsText = visit.lokasiGPS
@@ -286,23 +342,33 @@ export async function generateVisitPDF(
 
   const gpsStatusText = visit.lokasiGPS
     ? visit.lokasiGPS.distanceFromSchoolMeters !== undefined
-      ? `${formatDistance(visit.lokasiGPS.distanceFromSchoolMeters)} dari Dapodik (${
+      ? `${formatDistance(visit.lokasiGPS.distanceFromSchoolMeters)} dari titik Dapodik (${
           visit.lokasiGPS.isWithinRadius ? 'Terverifikasi' : 'Di Luar Radius'
         })`
       : `Akurasi ±${visit.lokasiGPS.accuracy} meter`
     : 'Tidak tersedia';
 
   const visitBody: Array<Array<string | { content: string; colSpan?: number; styles?: Record<string, unknown> }>> = [
-    ['Tanggal / Waktu', `${formatIndonesianDate(visit.tanggalKunjungan)} · ${visit.waktuKunjungan || '-'}`, 'Jenis Kunjungan', jenisLabel],
+    ['Hari / Tanggal', `${formatIndonesianDate(visit.tanggalKunjungan)}${visit.waktuKunjungan ? ` · Pukul ${visit.waktuKunjungan}` : ''}`, 'Jenis Kegiatan', jenisLabel],
     ['Nama Petugas', visit.namaPetugas || '-', 'NIP Petugas', visit.nipPetugas || '-'],
-    ['Jabatan', visit.jabatanPetugas || '-', 'Status Laporan', visit.status === 'selesai' ? 'Selesai' : 'Draft'],
+    ['Jabatan', visit.jabatanPetugas || '-', 'Status Dokumen', visit.status === 'selesai' ? 'Selesai / Final' : 'Draft'],
   ];
 
   if (fmt.tampilkanGPS) {
-    visitBody.push(['Titik GPS', gpsText, 'Verifikasi GPS', gpsStatusText]);
+    const gpsColor = visit.lokasiGPS?.isWithinRadius === true
+      ? [30, 64, 175]
+      : visit.lokasiGPS?.isWithinRadius === false
+        ? [194, 65, 12]
+        : muted;
+    visitBody.push([
+      'Koordinat GPS',
+      gpsText,
+      'Verifikasi Lokasi',
+      { content: gpsStatusText, styles: { textColor: gpsColor, fontStyle: 'bold' } },
+    ]);
   }
   visitBody.push([
-    { content: 'Uraian Tujuan', styles: { fontStyle: 'bold', fillColor: [246, 248, 247] } },
+    { content: 'Tujuan Kunjungan', styles: { fontStyle: 'bold', fillColor: labelBg } },
     { content: visit.tujuanKunjungan || '-', colSpan: 3 },
   ]);
 
@@ -311,25 +377,55 @@ export async function generateVisitPDF(
     margin: { left: margin, right: margin },
     theme: 'grid',
     styles: {
-      fontSize: 8.4,
-      cellPadding: 2.3,
-      textColor: [19, 33, 27],
-      lineColor: [224, 230, 227],
+      fontSize: 8.2,
+      cellPadding: 2.6,
+      textColor: ink,
+      lineColor: border,
       lineWidth: 0.2,
+      valign: 'middle',
+      overflow: 'linebreak',
     },
     columnStyles: {
-      0: { cellWidth: 40, fontStyle: 'bold', fillColor: [246, 248, 247] },
-      1: { cellWidth: contentWidth / 2 - 40 },
-      2: { cellWidth: 34, fontStyle: 'bold', fillColor: [246, 248, 247] },
-      3: { cellWidth: contentWidth / 2 - 34 },
+      0: { cellWidth: 35, fontStyle: 'bold', fillColor: labelBg },
+      1: { cellWidth: contentWidth / 2 - 35 },
+      2: { cellWidth: 31, fontStyle: 'bold', fillColor: labelBg },
+      3: { cellWidth: contentWidth / 2 - 31 },
     },
     body: visitBody,
   });
-  y = (doc.lastAutoTable?.finalY ?? y) + 5.5;
+  y = (doc.lastAutoTable?.finalY ?? y) + 6;
 
-  // Hasil Evaluasi
+  // ==================== D. HASIL PENGAMATAN & EVALUASI ====================
   if (fmt.tampilkanEvaluasi) {
     drawSectionHeading(`${letterFor()}. HASIL PENGAMATAN & EVALUASI LAPANGAN`);
+
+    const countBaik = visit.evaluasiItems.filter((i) => i.status === 'Baik').length;
+    const countPerbaikan = visit.evaluasiItems.filter((i) => i.status === 'Perlu Perbaikan').length;
+    const countKritis = visit.evaluasiItems.filter((i) => i.status === 'Kritis').length;
+
+    if (visit.evaluasiItems.length > 0) {
+      autoTable(doc, {
+        startY: y,
+        margin: { left: margin, right: margin },
+        theme: 'grid',
+        styles: {
+          fontSize: 7.8,
+          cellPadding: 2,
+          halign: 'center',
+          lineColor: border,
+          lineWidth: 0.2,
+          fontStyle: 'bold',
+        },
+        body: [[
+          { content: `Total Aspek : ${visit.evaluasiItems.length}`, styles: { fillColor: labelBg, textColor: ink } },
+          { content: `Baik : ${countBaik}`, styles: { fillColor: [238, 243, 255], textColor: [30, 64, 175] } },
+          { content: `Perlu Perbaikan : ${countPerbaikan}`, styles: { fillColor: [255, 243, 235], textColor: [194, 65, 12] } },
+          { content: `Kritis : ${countKritis}`, styles: { fillColor: [254, 242, 242], textColor: [185, 28, 28] } },
+        ]],
+      });
+      y = (doc.lastAutoTable?.finalY ?? y) + 2;
+    }
+
     const evalRows = visit.evaluasiItems.map((item, idx) => [
       String(idx + 1),
       item.aspek,
@@ -341,42 +437,47 @@ export async function generateVisitPDF(
       startY: y,
       margin: { left: margin, right: margin },
       theme: 'grid',
-      head: [['No', 'Aspek Pengamatan', 'Kondisi', 'Catatan Lapangan']],
+      head: [['No.', 'Aspek Pengamatan', 'Kondisi', 'Catatan Lapangan']],
       headStyles: {
         fillColor: accent,
         textColor: [255, 255, 255],
         fontStyle: 'bold',
-        fontSize: 8.4,
-        halign: 'left',
+        fontSize: 8.2,
+        halign: 'center',
+        cellPadding: 2.6,
+      },
+      alternateRowStyles: {
+        fillColor: zebraBg,
       },
       styles: {
         fontSize: 8.1,
-        cellPadding: 2.2,
-        textColor: [19, 33, 27],
-        lineColor: [224, 230, 227],
+        cellPadding: 2.5,
+        textColor: ink,
+        lineColor: border,
         lineWidth: 0.2,
         overflow: 'linebreak',
+        valign: 'top',
       },
       columnStyles: {
-        0: { cellWidth: 10, halign: 'center' },
-        1: { cellWidth: 72 },
+        0: { cellWidth: 11, halign: 'center' },
+        1: { cellWidth: 68 },
         2: { cellWidth: 28, halign: 'center', fontStyle: 'bold' },
-        3: { cellWidth: contentWidth - 110 },
+        3: { cellWidth: contentWidth - 107 },
       },
       body: evalRows.length > 0 ? evalRows : [['-', 'Tidak ada butir evaluasi tercatat.', '-', '-']],
       didParseCell(data) {
         if (data.section === 'body' && data.column.index === 2) {
           const val = String(data.cell.raw);
           if (val === 'Baik') data.cell.styles.textColor = [30, 64, 175];
-          else if (val === 'Perlu Perbaikan') data.cell.styles.textColor = [180, 83, 9];
+          else if (val === 'Perlu Perbaikan') data.cell.styles.textColor = [194, 65, 12];
           else if (val === 'Kritis') data.cell.styles.textColor = [185, 28, 28];
         }
       },
     });
-    y = (doc.lastAutoTable?.finalY ?? y) + 5.5;
+    y = (doc.lastAutoTable?.finalY ?? y) + 6;
   }
 
-  // Temuan, Rekomendasi & Tindak Lanjut
+  // ==================== E. TEMUAN, REKOMENDASI & TINDAK LANJUT ====================
   if (fmt.tampilkanTindakLanjut) {
     drawSectionHeading(`${letterFor()}. TEMUAN UTAMA, REKOMENDASI & TINDAK LANJUT`);
     autoTable(doc, {
@@ -384,52 +485,57 @@ export async function generateVisitPDF(
       margin: { left: margin, right: margin },
       theme: 'grid',
       styles: {
-        fontSize: 8.4,
-        cellPadding: 2.6,
-        textColor: [19, 33, 27],
-        lineColor: [224, 230, 227],
+        fontSize: 8.3,
+        cellPadding: 3,
+        textColor: ink,
+        lineColor: border,
         lineWidth: 0.2,
         overflow: 'linebreak',
+        valign: 'top',
       },
       columnStyles: {
-        0: { cellWidth: 40, fontStyle: 'bold', fillColor: [246, 248, 247] },
-        1: { cellWidth: contentWidth - 40 },
+        0: { cellWidth: 42, fontStyle: 'bold', fillColor: labelBg },
+        1: { cellWidth: contentWidth - 42 },
       },
       body: [
         ['Temuan Utama', visit.temuanUtama || '-'],
-        ['Rekomendasi', visit.rekomendasi || '-'],
+        ['Rekomendasi / Saran', visit.rekomendasi || '-'],
         ['Rencana Tindak Lanjut', visit.rencanaTindakLanjut || '-'],
         ['Target Penyelesaian', visit.targetTindakLanjut ? formatIndonesianDate(visit.targetTindakLanjut) : '-'],
       ],
     });
-    y = (doc.lastAutoTable?.finalY ?? y) + 7;
+    y = (doc.lastAutoTable?.finalY ?? y) + 8;
   }
 
-  // Signature block
-  const needHeight = fmt.tampilkanTembusan ? 76 : 58;
+  // ==================== BLOK PENGESAHAN RESMI ====================
+  const needHeight = fmt.tampilkanTembusan ? 82 : 62;
   if (y > pageHeight - needHeight) {
     doc.addPage();
-    y = 20;
+    y = 22;
   }
-
-  const placeDate = `${s.kabupatenKota || 'Lokasi Kunjungan'}, ${formatIndonesianDate(visit.tanggalKunjungan)}`;
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.5);
-  doc.setTextColor(19, 33, 27);
-  doc.text(placeDate, pageWidth - margin, y, { align: 'right' });
-  y += 6;
 
   const colW = contentWidth / 2;
   const leftCenterX = margin + colW / 2;
   const rightCenterX = margin + colW + colW / 2;
 
+  // Tata Naskah Dinas: tempat & tanggal sejajar kolom tanda tangan kanan
+  const placeDate = `${s.kabupatenKota || 'Lokasi Kunjungan'}, ${formatIndonesianDate(visit.tanggalKunjungan)}`;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8.6);
+  doc.setTextColor(ink[0], ink[1], ink[2]);
+  doc.text(placeDate, rightCenterX, y, { align: 'center' });
+  y += 6.2;
+
   doc.text(fmt.labelTtdKiriAtas || 'Mengetahui,', leftCenterX, y, { align: 'center' });
   doc.text(fmt.labelTtdKananAtas || 'Petugas yang Melaksanakan,', rightCenterX, y, { align: 'center' });
-  y += 4.5;
+  y += 4.6;
+
   doc.setFont('helvetica', 'bold');
-  doc.text(fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan', leftCenterX, y, { align: 'center' });
-  doc.text(visit.jabatanPetugas || 'Petugas Kunjungan', rightCenterX, y, { align: 'center' });
-  y += 2.5;
+  const leftJabLines = doc.splitTextToSize(fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan', colW - 8);
+  const rightJabLines = doc.splitTextToSize(visit.jabatanPetugas || 'Petugas Kunjungan', colW - 8);
+  doc.text(leftJabLines, leftCenterX, y, { align: 'center' });
+  doc.text(rightJabLines, rightCenterX, y, { align: 'center' });
+  y += Math.max(leftJabLines.length, rightJabLines.length) * 4 + 1;
 
   const sigHeight = 23;
   const sigWidth = 52;
@@ -438,70 +544,98 @@ export async function generateVisitPDF(
     try {
       doc.addImage(visit.tandaTanganKepsek, 'PNG', leftCenterX - sigWidth / 2, y, sigWidth, sigHeight, undefined, 'FAST');
     } catch {
-      // ignore
+      // ignore invalid signature
     }
   }
   if (visit.tandaTanganPetugas) {
     try {
       doc.addImage(visit.tandaTanganPetugas, 'PNG', rightCenterX - sigWidth / 2, y, sigWidth, sigHeight, undefined, 'FAST');
     } catch {
-      // ignore
+      // ignore invalid signature
     }
   }
 
-  y += sigHeight + 2;
-  doc.setDrawColor(160, 174, 168);
-  doc.setLineWidth(0.25);
-  doc.line(leftCenterX - 30, y, leftCenterX + 30, y);
-  doc.line(rightCenterX - 30, y, rightCenterX + 30, y);
-  y += 4.5;
+  y += sigHeight + 3;
 
+  // Nama penanda tangan dengan garis bawah presisi sesuai panjang nama
+  const leftName = visit.kepalaSekolahNama || '( .................................... )';
+  const rightName = visit.namaPetugas || '( .................................... )';
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.5);
-  doc.text(visit.kepalaSekolahNama || '( .............................. )', leftCenterX, y, { align: 'center' });
-  doc.text(visit.namaPetugas || '( .............................. )', rightCenterX, y, { align: 'center' });
-  y += 4;
+  doc.setFontSize(8.7);
+  doc.setTextColor(ink[0], ink[1], ink[2]);
+  doc.text(leftName, leftCenterX, y, { align: 'center' });
+  doc.text(rightName, rightCenterX, y, { align: 'center' });
+
+  doc.setDrawColor(ink[0], ink[1], ink[2]);
+  doc.setLineWidth(0.3);
+  if (visit.kepalaSekolahNama) {
+    const wL = doc.getTextWidth(leftName);
+    doc.line(leftCenterX - wL / 2, y + 0.8, leftCenterX + wL / 2, y + 0.8);
+  }
+  if (visit.namaPetugas) {
+    const wR = doc.getTextWidth(rightName);
+    doc.line(rightCenterX - wR / 2, y + 0.8, rightCenterX + wR / 2, y + 0.8);
+  }
+
+  y += 4.2;
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.9);
-  doc.setTextColor(82, 96, 90);
+  doc.setFontSize(8);
+  doc.setTextColor(muted[0], muted[1], muted[2]);
   doc.text(`NIP. ${visit.kepalaSekolahNip || '-'}`, leftCenterX, y, { align: 'center' });
   doc.text(`NIP. ${visit.nipPetugas || '-'}`, rightCenterX, y, { align: 'center' });
 
-  // Optional Tembusan
+  // ==================== TEMBUSAN ====================
   if (fmt.tampilkanTembusan && fmt.isiTembusan.trim()) {
-    y += 10;
+    y += 11;
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8);
-    doc.setTextColor(19, 33, 27);
+    doc.setFontSize(8.2);
+    doc.setTextColor(ink[0], ink[1], ink[2]);
     doc.text('Tembusan:', margin, y);
-    y += 4;
+    const tWidth = doc.getTextWidth('Tembusan:');
+    doc.setLineWidth(0.25);
+    doc.line(margin, y + 0.7, margin + tWidth, y + 0.7);
+    y += 4.2;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.8);
-    doc.setTextColor(82, 96, 90);
+    doc.setFontSize(8);
+    doc.setTextColor(muted[0], muted[1], muted[2]);
     const lines = doc.splitTextToSize(fmt.isiTembusan.trim(), contentWidth);
     doc.text(lines, margin, y);
   }
 
-  // Photo Appendix
+  // ==================== LAMPIRAN DOKUMENTASI FOTO ====================
   if (fmt.tampilkanFoto && visit.photos.length > 0) {
     doc.addPage();
-    y = 18;
-    doc.setFillColor(accent[0], accent[1], accent[2]);
-    doc.rect(0, 0, pageWidth, 3, 'F');
+    y = 16;
 
-    drawSectionHeading(`${letterFor()}. LAMPIRAN DOKUMENTASI FOTO (${visit.photos.length} FOTO)`);
+    // Formal Lampiran Header Block
+    const metaX = pageWidth - margin - 76;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.setTextColor(ink[0], ink[1], ink[2]);
+    doc.text('LAMPIRAN LAPORAN KUNJUNGAN', metaX, y);
+    y += 3.8;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.1);
-    doc.setTextColor(82, 96, 90);
-    doc.text(`${s.nama} (NPSN: ${s.npsn})  ·  ${formatIndonesianDate(visit.tanggalKunjungan)}`, margin, y);
-    y += 5.5;
+    doc.setFontSize(7.8);
+    doc.setTextColor(muted[0], muted[1], muted[2]);
+    if (fmt.tampilkanNomorSurat !== false && visit.nomorLaporan) {
+      doc.text(`Nomor   : ${visit.nomorLaporan}`, metaX, y);
+      y += 3.5;
+    }
+    doc.text(`Tanggal : ${formatIndonesianDate(visit.tanggalKunjungan)}`, metaX, y);
+    y += 3.5;
+    const satuanLines = doc.splitTextToSize(`Satuan  : ${s.nama} (${s.npsn || '-'})`, 76).slice(0, 2);
+    doc.text(satuanLines, metaX, y);
+    y += satuanLines.length * 3.5 + 4;
+
+    drawSectionHeading(`${letterFor()}. DOKUMENTASI FOTO LAPANGAN (${visit.photos.length} FOTO)`);
+    y += 1.5;
 
     const cols = fmt.kolomFoto === 3 ? 3 : 2;
     const gap = cols === 3 ? 4 : 6;
     const cardW = (contentWidth - gap * (cols - 1)) / cols;
-    const maxImgH = cols === 3 ? 42 : 56;
+    const maxImgH = cols === 3 ? 44 : 58;
     const cardPad = 2.2;
-    const captionAreaH = 14;
+    const captionAreaH = 15;
     const cardH = maxImgH + cardPad * 2 + captionAreaH;
 
     for (let i = 0; i < visit.photos.length; i++) {
@@ -510,17 +644,24 @@ export async function generateVisitPDF(
       if (col === 0 && i > 0) {
         y += cardH + 5;
       }
-      if (y + cardH > pageHeight - 16) {
+      if (y + cardH > pageHeight - 18) {
         doc.addPage();
         y = 18;
-        drawSectionHeading('LAMPIRAN DOKUMENTASI FOTO (LANJUTAN)');
-        y += 2;
+        drawSectionHeading('DOKUMENTASI FOTO LAPANGAN (LANJUTAN)');
+        y += 1.5;
       }
 
       const x = margin + col * (cardW + gap);
-      doc.setDrawColor(224, 230, 227);
-      doc.setFillColor(250, 251, 250);
-      doc.roundedRect(x, y, cardW, cardH, 1.5, 1.5, 'FD');
+      doc.setDrawColor(border[0], border[1], border[2]);
+      doc.setLineWidth(0.22);
+      doc.setFillColor(255, 255, 255);
+      doc.roundedRect(x, y, cardW, cardH, 1.2, 1.2, 'FD');
+
+      // Subtle shaded caption band at bottom of photo card
+      doc.setFillColor(labelBg[0], labelBg[1], labelBg[2]);
+      doc.rect(x + 0.15, y + cardPad * 2 + maxImgH - 0.5, cardW - 0.3, captionAreaH + 0.3, 'F');
+      doc.setDrawColor(border[0], border[1], border[2]);
+      doc.line(x, y + cardPad * 2 + maxImgH - 0.5, x + cardW, y + cardPad * 2 + maxImgH - 0.5);
 
       try {
         const dims = await getImageDimensions(photo.dataUrl);
@@ -531,23 +672,25 @@ export async function generateVisitPDF(
         const drawH = dims.height * ratio;
         const drawX = x + cardPad + (boxW - drawW) / 2;
         const drawY = y + cardPad + (boxH - drawH) / 2;
-        doc.addImage(photo.dataUrl, 'JPEG', drawX, drawY, drawW, drawH, undefined, 'FAST');
+        const pFmt = detectImageFormat(photo.dataUrl);
+        doc.addImage(photo.dataUrl, pFmt === 'WEBP' ? 'JPEG' : pFmt, drawX, drawY, drawW, drawH, undefined, 'FAST');
       } catch {
         doc.setFontSize(7.5);
+        doc.setTextColor(muted[0], muted[1], muted[2]);
         doc.text('Gagal memuat gambar', x + cardW / 2, y + maxImgH / 2, { align: 'center' });
       }
 
-      const textY = y + cardPad + maxImgH + 4;
+      const textY = y + cardPad * 2 + maxImgH + 3.4;
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(cols === 3 ? 7 : 7.8);
-      doc.setTextColor(19, 33, 27);
-      const captionStr = `${i + 1}. ${photo.kategori}${photo.caption ? ` — ${photo.caption}` : ''}`;
+      doc.setFontSize(cols === 3 ? 6.9 : 7.6);
+      doc.setTextColor(ink[0], ink[1], ink[2]);
+      const captionStr = `Gambar ${i + 1}. ${photo.kategori}${photo.caption ? ` — ${photo.caption}` : ''}`;
       const wrapped = doc.splitTextToSize(captionStr, cardW - cardPad * 2).slice(0, 2);
       doc.text(wrapped, x + cardPad, textY);
 
       doc.setFont('helvetica', 'normal');
-      doc.setFontSize(cols === 3 ? 6.2 : 6.9);
-      doc.setTextColor(100, 114, 108);
+      doc.setFontSize(cols === 3 ? 6.1 : 6.7);
+      doc.setTextColor(muted[0], muted[1], muted[2]);
       const metaParts = [
         new Date(photo.takenAt).toLocaleString('id-ID', {
           day: '2-digit',
@@ -560,22 +703,36 @@ export async function generateVisitPDF(
       if (cols === 2 && photo.latitude !== undefined && photo.longitude !== undefined) {
         metaParts.push(`${photo.latitude.toFixed(5)}, ${photo.longitude.toFixed(5)}`);
       }
-      doc.text(metaParts.join(' · '), x + cardPad, y + cardH - 2.4);
+      doc.text(metaParts.join('  ·  '), x + cardPad, y + cardH - 2.3);
     }
   }
 
-  // Page footer numbering
+  // ==================== HEADER HALAMAN LANJUTAN & FOOTER RESMI ====================
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
+
+    // Subtle hairline accent on continuation pages
+    if (p > 1) {
+      doc.setDrawColor(accent[0], accent[1], accent[2]);
+      doc.setLineWidth(0.5);
+      doc.line(margin, 10, pageWidth - margin, 10);
+    }
+
+    // Hairline rule above footer
+    doc.setDrawColor(border[0], border[1], border[2]);
+    doc.setLineWidth(0.2);
+    doc.line(margin, pageHeight - 12.5, pageWidth - margin, pageHeight - 12.5);
+
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.3);
-    doc.setTextColor(125, 138, 132);
+    doc.setFontSize(7.2);
+    doc.setTextColor(muted[0], muted[1], muted[2]);
     const leftFooter =
       fmt.tampilkanNomorSurat !== false && visit.nomorLaporan
-        ? `${fmt.catatanKaki || 'DiLap-TiSu'} · ${visit.nomorLaporan}`
+        ? `${fmt.catatanKaki || 'DiLap-TiSu'}  ·  ${visit.nomorLaporan}`
         : `${fmt.catatanKaki || 'DiLap-TiSu'}`;
     doc.text(leftFooter, margin, pageHeight - 8);
+    doc.setFont('helvetica', 'bold');
     doc.text(`Halaman ${p} dari ${totalPages}`, pageWidth - margin, pageHeight - 8, {
       align: 'right',
     });
@@ -586,11 +743,238 @@ export async function generateVisitPDF(
   return { blob, filename };
 }
 
+function createSamplePhotoDataUrl(
+  title: string,
+  subtitle: string,
+  palette: { skyTop: string; skyBot: string; accent: string; ground: string },
+  variant: 'facade' | 'classroom'
+): string {
+  if (typeof document === 'undefined') return '';
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 420;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+
+    // Background sky / wall gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, 310);
+    bg.addColorStop(0, palette.skyTop);
+    bg.addColorStop(1, palette.skyBot);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 640, 420);
+
+    if (variant === 'facade') {
+      // Ground & courtyard
+      ctx.fillStyle = palette.ground;
+      ctx.fillRect(0, 305, 640, 115);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillRect(0, 305, 640, 6);
+
+      // Sun
+      ctx.fillStyle = '#FDBA74';
+      ctx.beginPath();
+      ctx.arc(540, 72, 34, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Main school building
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(105, 165, 430, 145);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(105, 165, 430, 145);
+
+      // Roof
+      ctx.fillStyle = palette.accent;
+      ctx.beginPath();
+      ctx.moveTo(80, 170);
+      ctx.lineTo(320, 88);
+      ctx.lineTo(560, 170);
+      ctx.closePath();
+      ctx.fill();
+
+      // Windows
+      ctx.fillStyle = '#DBEAFE';
+      for (const wx of [140, 210, 375, 445]) {
+        ctx.fillRect(wx, 200, 46, 54);
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(wx, 200, 46, 54);
+      }
+
+      // Door
+      ctx.fillStyle = '#1E40AF';
+      ctx.fillRect(288, 224, 64, 86);
+      ctx.fillStyle = '#FDE68A';
+      ctx.beginPath();
+      ctx.arc(338, 268, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Nameplate sign
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(190, 144, 260, 34);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 13px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('TK NEGERI PEMBINA CONTOH', 320, 166);
+
+      // Trees
+      for (const tx of [56, 586]) {
+        ctx.fillStyle = '#78350F';
+        ctx.fillRect(tx - 6, 250, 12, 60);
+        ctx.fillStyle = '#16A34A';
+        ctx.beginPath();
+        ctx.arc(tx, 232, 30, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      // Floor
+      ctx.fillStyle = palette.ground;
+      ctx.fillRect(0, 300, 640, 120);
+      ctx.fillStyle = '#CBD5E1';
+      ctx.fillRect(0, 300, 640, 4);
+
+      // Whiteboard
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(150, 60, 340, 155);
+      ctx.strokeStyle = palette.accent;
+      ctx.lineWidth = 6;
+      ctx.strokeRect(150, 60, 340, 155);
+
+      ctx.fillStyle = '#1E40AF';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RUANG BERMAIN & BELAJAR', 320, 118);
+      ctx.fillStyle = '#475569';
+      ctx.font = '14px sans-serif';
+      ctx.fillText('Sentra Balok · Literasi · Seni & Kreativitas', 320, 152);
+
+      // Colorful learning desks
+      const deskColors = ['#3B82F6', '#F97316', '#10B981'];
+      deskColors.forEach((color, idx) => {
+        const dx = 95 + idx * 170;
+        ctx.fillStyle = color;
+        ctx.fillRect(dx, 265, 110, 18);
+        ctx.fillStyle = '#475569';
+        ctx.fillRect(dx + 12, 283, 8, 52);
+        ctx.fillRect(dx + 90, 283, 8, 52);
+        // Play blocks
+        ctx.fillStyle = '#FACC15';
+        ctx.fillRect(dx + 32, 249, 18, 16);
+        ctx.fillStyle = '#EF4444';
+        ctx.fillRect(dx + 56, 253, 18, 12);
+      });
+    }
+
+    // Subtle dark watermark bar mimicking field camera output
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(0, 356, 640, 64);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(title, 20, 382);
+    ctx.fillStyle = '#E2E8F0';
+    ctx.font = '12px monospace';
+    ctx.fillText(subtitle, 20, 403);
+    ctx.fillStyle = '#FB923C';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('FOTO CONTOH', 620, 392);
+
+    return canvas.toDataURL('image/jpeg', 0.86);
+  } catch {
+    return '';
+  }
+}
+
+function createSampleSignatureDataUrl(seed: 'kepsek' | 'petugas'): string {
+  if (typeof document === 'undefined') return '';
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 260;
+    canvas.height = 100;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return '';
+
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    if (seed === 'kepsek') {
+      ctx.moveTo(35, 68);
+      ctx.bezierCurveTo(60, 12, 85, 86, 110, 44);
+      ctx.bezierCurveTo(126, 18, 134, 72, 160, 50);
+      ctx.bezierCurveTo(176, 36, 198, 62, 224, 48);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(52, 76);
+      ctx.quadraticCurveTo(132, 66, 208, 72);
+      ctx.stroke();
+    } else {
+      ctx.moveTo(42, 62);
+      ctx.bezierCurveTo(54, 18, 86, 24, 76, 66);
+      ctx.bezierCurveTo(70, 84, 116, 26, 134, 52);
+      ctx.bezierCurveTo(148, 72, 178, 30, 212, 56);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(64, 76);
+      ctx.quadraticCurveTo(136, 70, 218, 62);
+      ctx.stroke();
+    }
+    return canvas.toDataURL('image/png');
+  } catch {
+    return '';
+  }
+}
+
 export function createSampleVisitForPreview(settings: InspectorSettings): VisitRecord {
   const prefix = settings.pdfFormat?.prefixNomorSurat || 'DKL';
+  const todayIso = new Date().toISOString();
+  const todayDate = todayIso.slice(0, 10);
+  const sampleDateLabel = formatIndonesianDate(todayDate);
+
+  const photo1 = createSamplePhotoDataUrl(
+    'Tampak Depan & Papan Nama Satuan Pendidikan',
+    `${sampleDateLabel} · 09:18 · -6.91474, 107.60981`,
+    { skyTop: '#DBEAFE', skyBot: '#EFF6FF', accent: '#EA580C', ground: '#DCFCE7' },
+    'facade'
+  );
+  const photo2 = createSamplePhotoDataUrl(
+    'Ruang Bermain & Penataan Alat Permainan Edukatif',
+    `${sampleDateLabel} · 09:34 · -6.91471, 107.60985`,
+    { skyTop: '#F1F5F9', skyBot: '#E2E8F0', accent: '#1E40AF', ground: '#FEF3C7' },
+    'classroom'
+  );
+
+  const samplePhotos = [
+    photo1
+      ? {
+          id: 'sample-photo-1',
+          kategori: 'Tampak Depan',
+          caption: 'Kondisi gedung utama dan papan nama satuan terpasang rapi.',
+          dataUrl: photo1,
+          takenAt: todayIso,
+          latitude: -6.914744,
+          longitude: 107.60981,
+        }
+      : null,
+    photo2
+      ? {
+          id: 'sample-photo-2',
+          kategori: 'Ruang Kelas',
+          caption: 'Penataan sudut baca dan media belajar anak usia dini.',
+          dataUrl: photo2,
+          takenAt: todayIso,
+          latitude: -6.914712,
+          longitude: 107.609848,
+        }
+      : null,
+  ].filter((p): p is NonNullable<typeof p> => p !== null);
+
   return {
     id: 'preview-sample',
-    nomorLaporan: `${prefix}/20261221/0101-001`,
+    nomorLaporan: `${prefix}/20261222/0101-001`,
     subKegiatan:
       settings.defaultSubKegiatan?.trim() ||
       'Pembinaan Kelembagaan dan Manajemen Satuan Pendidikan PAUD & Nonformal',
@@ -615,38 +999,41 @@ export function createSampleVisitForPreview(settings: InspectorSettings): VisitR
       telepon: '022-1234567',
       email: 'tkpembina@paud.id',
       sumberData: 'manual',
-      updatedAt: new Date().toISOString(),
+      updatedAt: todayIso,
     },
     jenisKunjungan: 'Monitoring Pembelajaran',
-    tanggalKunjungan: new Date().toISOString().slice(0, 10),
+    tanggalKunjungan: todayDate,
     waktuKunjungan: '09:30',
-    namaPetugas: settings.namaPetugas || 'Nama Petugas Contoh',
+    namaPetugas: settings.namaPetugas || 'Drs. Budi Santoso, M.Pd.',
     nipPetugas: settings.nipPetugas || '198001012010011001',
     jabatanPetugas: settings.jabatanPetugas || 'Penilik / Pengawas PAUD & PNF',
-    tujuanKunjungan: 'Pratinjau tata letak laporan resmi sesuai format dinas beserta logo perangkat daerah.',
+    tujuanKunjungan: 'Monitoring pelaksanaan pembelajaran ramah anak, kelengkapan administrasi satuan, serta kondisi sarana prasarana.',
     lokasiGPS: {
       latitude: -6.914744,
       longitude: 107.60981,
       accuracy: 8,
-      capturedAt: new Date().toISOString(),
+      capturedAt: todayIso,
       distanceFromSchoolMeters: 24,
       isWithinRadius: true,
     },
     evaluasiItems: [
-      { id: '1', aspek: 'Ketersediaan dokumen perencanaan pembelajaran (KOSP / Modul Ajar)', status: 'Baik', catatan: 'Lengkap dan terdokumentasi rapi.' },
-      { id: '2', aspek: 'Pemanfaatan Alat Permainan Edukatif (APE) sesuai usia', status: 'Perlu Perbaikan', catatan: 'Perlu penambahan APE luar ruang.' },
+      { id: '1', aspek: 'Ketersediaan dokumen perencanaan pembelajaran (KOSP / Modul Ajar)', status: 'Baik', catatan: 'Dokumen lengkap, disahkan, dan tersimpan rapi.' },
+      { id: '2', aspek: 'Kebersihan lingkungan sekolah, ventilasi, dan pencahayaan ruang', status: 'Baik', catatan: 'Sirkulasi udara baik dan lingkungan bersih.' },
+      { id: '3', aspek: 'Pemanfaatan Alat Permainan Edukatif (APE) luar ruang sesuai usia', status: 'Perlu Perbaikan', catatan: 'Sebagian cat perosotan pudar, perlu perawatan berkala.' },
+      { id: '4', aspek: 'Kelengkapan kotak P3K dan jalur evakuasi keselamatan anak', status: 'Kritis', catatan: 'Stok obat P3K kedaluwarsa dan rambu jalur belum terpasang.' },
     ],
-    temuanUtama: 'Kegiatan bermain-belajar berlangsung aktif dan ramah anak.',
-    rekomendasi: 'Melengkapi inventaris APE luar ruang pada pengadaan berikutnya.',
-    rencanaTindakLanjut: 'Penyusunan usulan pengadaan pada perubahan RKAS.',
-    targetTindakLanjut: new Date().toISOString().slice(0, 10),
-    photos: [],
+    temuanUtama: 'Kegiatan bermain-belajar berlangsung aktif, kondusif, dan ramah anak. Namun ditemukan stok kotak P3K yang perlu segera diperbarui serta pengecatan ulang APE luar ruang.',
+    rekomendasi: 'Segera melengkapi obat P3K aktif, memasang rambu jalur evakuasi sederhana, serta menganggarkan perawatan APE luar ruang.',
+    rencanaTindakLanjut: 'Koordinasi pengadaan perlengkapan P3K melalui dana BOP PAUD dan pelaporan ulang dalam 14 hari kerja.',
+    targetTindakLanjut: todayDate,
+    photos: samplePhotos,
     kepalaSekolahNama: 'Siti Rahmawati, S.Pd.AUD',
     kepalaSekolahNip: '197804122005012008',
-    tandaTanganPetugas: settings.tandaTanganPetugasDefault,
+    tandaTanganKepsek: createSampleSignatureDataUrl('kepsek'),
+    tandaTanganPetugas: settings.tandaTanganPetugasDefault || createSampleSignatureDataUrl('petugas'),
     status: 'selesai',
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
+    createdAt: todayIso,
+    updatedAt: todayIso,
   };
 }
 

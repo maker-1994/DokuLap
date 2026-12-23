@@ -70,7 +70,7 @@ export async function parseDapodikExcel(file: File): Promise<DapodikImportResult
   const workbook = XLSX.read(buffer, { type: 'array' });
   const sheetName = workbook.SheetNames[0];
   if (!sheetName) {
-    throw new Error('File Excel tidak memiliki lembar kerja (sheet).');
+    throw new Error('File Excel tidak memiliki lembar kerja.');
   }
 
   const sheet = workbook.Sheets[sheetName];

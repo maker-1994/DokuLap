@@ -62,16 +62,18 @@ export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
     }
   };
 
-  const handleSync = async () => {
+  const handleSync = async (forceFullPull = false) => {
     setSyncing(true);
     try {
       saveCloudConfig(config);
-      const res = await syncSchoolsWithSheets(config);
+      const res = await syncSchoolsWithSheets(config, { forceFullPull });
       setConfig(loadCloudConfig());
       await onAfterSync();
       onNotify(
         'success',
-        `Sinkronisasi selesai: ${res.pulled} ditarik, ${res.pushed} dikirim, ${res.deleted} dihapus.`
+        forceFullPull
+          ? `Tarik ulang selesai: ${res.pulled} satuan diperbarui dari Database.`
+          : `Sinkronisasi selesai: ${res.pulled} ditarik, ${res.pushed} dikirim, ${res.deleted} dihapus.`
       );
     } catch (err) {
       onNotify('error', err instanceof Error ? err.message : String(err));
@@ -80,13 +82,16 @@ export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
     }
   };
 
+  const hasNonExecUrl =
+    config.webAppUrl.trim().length > 0 && !/\/exec(\?.*)?$/i.test(config.webAppUrl.trim());
+
   return (
     <section className={`${cardCls} space-y-4`}>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-[#0F172A] dark:text-white flex items-center gap-2">
             <Cloud className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA]" />
-            <span>Sinkronisasi Cloud (Google Sheets &amp; Drive)</span>
+            <span>Sinkronisasi Cloud (Database &amp; Drive)</span>
           </h2>
           <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-1 leading-relaxed">
             Akses master data satuan pendidikan lintas perangkat <strong>tanpa login akun Google</strong>, dan arsipkan laporan PDF beserta foto bukti langsung ke Google Drive.
@@ -116,6 +121,11 @@ export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
             placeholder="https://script.google.com/macros/s/.../exec"
             className={`${inputCls} font-mono text-xs`}
           />
+          {hasNonExecUrl && (
+            <p className="text-[11px] text-[#EA580C] dark:text-[#FB923C] mt-1 font-medium">
+              Pastikan menggunakan URL deployment yang berakhiran <code className="font-mono">/exec</code> (bukan <code className="font-mono">/dev</code>).
+            </p>
+          )}
         </div>
 
         <div className="sm:col-span-2">
@@ -190,12 +200,22 @@ export const CloudSyncCard: React.FC<CloudSyncCardProps> = ({
 
           <button
             type="button"
-            onClick={handleSync}
+            onClick={() => handleSync(false)}
             disabled={syncing || testing}
             className="anim-btn-sheen min-h-[42px] px-4 inline-flex items-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-xs font-semibold hover:bg-[#173082] disabled:opacity-60 transition-colors"
           >
             {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-            <span>Sinkronkan Satuan Sekarang</span>
+            <span>Sinkronkan Satuan</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleSync(true)}
+            disabled={syncing || testing}
+            className="min-h-[42px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#FDBA74] dark:border-[#9A3412] bg-[#FFF3EB] dark:bg-[#2A160B] text-xs font-semibold text-[#C2410C] dark:text-[#FB923C] hover:bg-[#FFE7D6] dark:hover:bg-[#3A1E0E] disabled:opacity-60 transition-colors"
+            title="Tarik ulang seluruh data dari Database termasuk data yang diedit langsung"
+          >
+            <span>Tarik Ulang Semua</span>
           </button>
         </div>
 

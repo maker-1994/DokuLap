@@ -10,6 +10,8 @@ import {
   Loader2,
   MapPin,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { JENJANG_OPTIONS, type JenjangPAUD, type School } from '../types';
 import { downloadDapodikTemplate, parseDapodikExcel } from '../lib/excel';
@@ -40,6 +42,8 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
 }) => {
   const [search, setSearch] = useState('');
   const [jenjangFilter, setJenjangFilter] = useState<'Semua' | JenjangPAUD>('Semua');
+  const [pageSize, setPageSize] = useState<number>(10);
+  const [currentPage, setCurrentPage] = useState<number>(1);
   const [importing, setImporting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
@@ -77,6 +81,31 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
     });
   }, [schools, search, jenjangFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(currentPage, totalPages);
+  const startIndex = filtered.length === 0 ? 0 : (safePage - 1) * pageSize;
+  const endIndex = Math.min(startIndex + pageSize, filtered.length);
+  const paginatedSchools = useMemo(
+    () => filtered.slice(startIndex, endIndex),
+    [filtered, startIndex, endIndex]
+  );
+
+  const pageNumbers = useMemo(() => {
+    const pages: Array<number | 'ellipsis'> = [];
+    if (totalPages <= 5) {
+      for (let p = 1; p <= totalPages; p += 1) pages.push(p);
+    } else {
+      pages.push(1);
+      if (safePage > 3) pages.push('ellipsis');
+      const start = Math.max(2, safePage - 1);
+      const end = Math.min(totalPages - 1, safePage + 1);
+      for (let p = start; p <= end; p += 1) pages.push(p);
+      if (safePage < totalPages - 2) pages.push('ellipsis');
+      pages.push(totalPages);
+    }
+    return pages;
+  }, [totalPages, safePage]);
+
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
@@ -110,7 +139,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
           </h1>
           <p className="text-sm text-[#4E5D78] dark:text-[#94A3B8] mt-0.5 tabular-nums">
             {schools.length} satuan (TK/KB/SPS/TPA/PKBM/SKB) tersimpan lokal
-            {cloudReady ? ` · Sync Sheets: ${formatSyncTime(cloudCfg.lastSyncedAt)}` : ' untuk digunakan offline.'}
+            {cloudReady ? ` · Sync Database: ${formatSyncTime(cloudCfg.lastSyncedAt)}` : ' untuk digunakan offline.'}
           </p>
         </div>
 
@@ -129,7 +158,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             className="min-h-[44px] px-3.5 inline-flex items-center gap-1.5 rounded-xl border border-[#FDBA74] dark:border-[#9A3412] bg-[#FFF3EB] dark:bg-[#2A160B] text-sm font-semibold text-[#C2410C] dark:text-[#FB923C] hover:bg-[#FFE7D6] dark:hover:bg-[#3A1E0E] disabled:opacity-60 transition-colors whitespace-nowrap shrink-0"
           >
             {syncing ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-            <span>Sinkron Sheets</span>
+            <span>Sinkron Database</span>
           </button>
           <button
             type="button"
@@ -178,7 +207,10 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
             <input
               type="text"
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Cari nama satuan, NPSN, kecamatan, atau kepala satuan..."
               className="w-full min-h-[44px] rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#0B1222] pl-10 pr-4 text-sm text-[#0F172A] dark:text-[#EEF2F9] placeholder:text-[#94A3B8] focus:outline-none focus:border-[#1E40AF]"
             />
@@ -188,7 +220,10 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
               <button
                 key={opt}
                 type="button"
-                onClick={() => setJenjangFilter(opt)}
+                onClick={() => {
+                  setJenjangFilter(opt);
+                  setCurrentPage(1);
+                }}
                 className={`min-h-[36px] px-3 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   jenjangFilter === opt
                     ? 'bg-white dark:bg-[#0B1222] text-[#1E40AF] dark:text-[#60A5FA] shadow-sm'
@@ -239,7 +274,7 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
               Tidak ada satuan pendidikan yang cocok dengan pencarian Anda.
             </p>
           ) : (
-            filtered.map((s) => (
+            paginatedSchools.map((s) => (
               <div
                 key={s.id}
                 className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-[#F7F9FC] dark:hover:bg-[#17233E] transition-colors"
@@ -306,6 +341,83 @@ export const SchoolsView: React.FC<SchoolsViewProps> = ({
                 </div>
               </div>
             ))
+          )}
+
+          {filtered.length > 0 && (
+            <div className="px-4 py-3.5 bg-[#F7F9FC] dark:bg-[#0B1222]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-3 text-xs text-[#4E5D78] dark:text-[#94A3B8]">
+                <label className="inline-flex items-center gap-2 whitespace-nowrap">
+                  <span>Tampilkan</span>
+                  <select
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setCurrentPage(1);
+                    }}
+                    aria-label="Jumlah data per halaman"
+                    className="min-h-[34px] rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] px-2.5 text-xs font-semibold text-[#0F172A] dark:text-[#EEF2F9] focus:outline-none focus:border-[#1E40AF] tabular-nums"
+                  >
+                    {[5, 10, 25, 50].map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                  <span>data</span>
+                </label>
+                <span className="tabular-nums">
+                  Menampilkan <strong className="text-[#0F172A] dark:text-white">{startIndex + 1}–{endIndex}</strong> dari{' '}
+                  <strong className="text-[#0F172A] dark:text-white">{filtered.length}</strong> satuan
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1 self-end sm:self-auto">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  disabled={safePage <= 1}
+                  className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  aria-label="Halaman sebelumnya"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+
+                {pageNumbers.map((item, idx) =>
+                  item === 'ellipsis' ? (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="min-w-[28px] text-center text-xs text-[#64748B] dark:text-[#8A9BB8] select-none"
+                    >
+                      …
+                    </span>
+                  ) : (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCurrentPage(item)}
+                      aria-current={item === safePage ? 'page' : undefined}
+                      className={`min-h-[36px] min-w-[36px] px-2 inline-flex items-center justify-center rounded-lg text-xs font-semibold tabular-nums transition-colors ${
+                        item === safePage
+                          ? 'bg-[#1E40AF] dark:bg-[#2563EB] text-white shadow-sm'
+                          : 'border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white'
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  )
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={safePage >= totalPages}
+                  className="min-h-[36px] min-w-[36px] inline-flex items-center justify-center rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#0F172A] dark:hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                  aria-label="Halaman berikutnya"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
           )}
         </div>
       )}
