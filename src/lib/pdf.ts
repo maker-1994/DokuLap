@@ -43,14 +43,6 @@ function hexToRgb(hex: string): [number, number, number] {
   return [30, 64, 175];
 }
 
-function tintWithWhite(rgb: [number, number, number], factor = 0.92): [number, number, number] {
-  return [
-    Math.round(rgb[0] + (255 - rgb[0]) * factor),
-    Math.round(rgb[1] + (255 - rgb[1]) * factor),
-    Math.round(rgb[2] + (255 - rgb[2]) * factor),
-  ];
-}
-
 function detectImageFormat(dataUrl: string): 'PNG' | 'JPEG' | 'WEBP' {
   if (dataUrl.startsWith('data:image/png')) return 'PNG';
   if (dataUrl.startsWith('data:image/webp')) return 'WEBP';
@@ -63,7 +55,6 @@ export async function generateVisitPDF(
 ): Promise<{ blob: Blob; filename: string }> {
   const fmt = { ...DEFAULT_PDF_FORMAT, ...(settings.pdfFormat || {}) };
   const accent = hexToRgb(fmt.warnaAksen);
-  const accentTint = tintWithWhite(accent, 0.93);
   const ink: [number, number, number] = [15, 23, 42]; // Slate 900
   const muted: [number, number, number] = [71, 85, 105]; // Slate 600
   const border: [number, number, number] = [203, 213, 225]; // Slate 300
@@ -261,35 +252,58 @@ export async function generateVisitPDF(
 
   // ==================== A. DASAR KEGIATAN / KUNJUNGAN ====================
   drawSectionHeading(`${letterFor()}. DASAR KEGIATAN / KUNJUNGAN`);
+  const tglSuratRaw = visit.tanggalSuratTugas?.trim() || settings.defaultTanggalSuratTugas?.trim() || '';
+  const tglSuratDisplay = tglSuratRaw ? formatIndonesianDate(tglSuratRaw) : '-';
   autoTable(doc, {
     startY: y,
     margin: { left: margin, right: margin },
-    theme: 'plain',
+    theme: 'grid',
     styles: {
-      fontSize: 8.5,
-      cellPadding: { top: 2.2, bottom: 2.2, left: 2, right: 2 },
+      fontSize: 8.2,
+      cellPadding: 2.6,
       textColor: ink,
-      fillColor: accentTint,
+      fillColor: [255, 255, 255],
+      lineColor: border,
+      lineWidth: 0.2,
       overflow: 'linebreak',
-      valign: 'top',
+      valign: 'middle',
     },
     columnStyles: {
-      0: { cellWidth: 8, halign: 'center', fontStyle: 'bold', textColor: accent },
-      1: { cellWidth: 37, fontStyle: 'bold' },
-      2: { cellWidth: 4, halign: 'center' },
-      3: { cellWidth: contentWidth - 49 },
+      0: { cellWidth: 9, halign: 'center', fontStyle: 'bold', textColor: accent, fillColor: labelBg },
+      1: { cellWidth: 28, fontStyle: 'bold', fillColor: labelBg },
+      2: { cellWidth: contentWidth - 100 },
+      3: { cellWidth: 27, fontStyle: 'bold', fillColor: labelBg },
+      4: { cellWidth: 36 },
     },
     body: [
-      ['1.', 'Sub Kegiatan', ':', visit.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-'],
-      ['2.', 'Surat Tugas Nomor', ':', visit.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-'],
+      [
+        '1.',
+        'Sub Kegiatan',
+        {
+          content: visit.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-',
+          colSpan: 3,
+          styles: { fillColor: [255, 255, 255] },
+        },
+      ],
+      [
+        '2.',
+        'Surat Tugas',
+        {
+          content: visit.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-',
+          styles: { fillColor: [255, 255, 255] },
+        },
+        {
+          content: 'Tanggal Surat',
+          styles: { fontStyle: 'bold', fillColor: labelBg },
+        },
+        {
+          content: tglSuratDisplay,
+          styles: { fillColor: [255, 255, 255] },
+        },
+      ],
     ],
-    didDrawPage: undefined,
   });
-  const dasarEndY = doc.lastAutoTable?.finalY ?? y;
-  doc.setDrawColor(border[0], border[1], border[2]);
-  doc.setLineWidth(0.25);
-  doc.rect(margin, y, contentWidth, dasarEndY - y);
-  y = dasarEndY + 6;
+  y = (doc.lastAutoTable?.finalY ?? y) + 6;
 
   // ==================== B. IDENTITAS SATUAN PENDIDIKAN ====================
   drawSectionHeading(`${letterFor()}. IDENTITAS SATUAN PENDIDIKAN`);
@@ -533,7 +547,9 @@ export async function generateVisitPDF(
   y += 4.6;
 
   doc.setFont('helvetica', 'bold');
-  const leftJabLines = doc.splitTextToSize(fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan', colW - 8);
+  const leftJabText =
+    visit.kepalaSekolahJabatan?.trim() || fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan';
+  const leftJabLines = doc.splitTextToSize(leftJabText, colW - 8);
   const rightJabLines = doc.splitTextToSize(visit.jabatanPetugas || 'Petugas Kunjungan', colW - 8);
   doc.text(leftJabLines, leftCenterX, y, { align: 'center' });
   doc.text(rightJabLines, rightCenterX, y, { align: 'center' });
@@ -982,6 +998,8 @@ export function createSampleVisitForPreview(settings: InspectorSettings): VisitR
     nomorSuratTugas:
       settings.defaultNomorSuratTugas?.trim() ||
       '094/125/BID.PAUD-PNF/2026',
+    tanggalSuratTugas:
+      settings.defaultTanggalSuratTugas?.trim() || todayDate,
     schoolId: 'preview-school',
     schoolSnapshot: {
       id: 'preview-school',

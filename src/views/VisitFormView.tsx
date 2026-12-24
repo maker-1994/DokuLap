@@ -25,6 +25,7 @@ import {
   X,
   Eye,
   RotateCcw,
+  Pencil,
 } from 'lucide-react';
 import {
   JENJANG_OPTIONS,
@@ -76,6 +77,14 @@ const STEPS = [
   { id: 4, label: 'TTD & PDF' },
 ] as const;
 
+const SCHOOL_SIGNER_PRESETS = [
+  'Kepala Satuan Pendidikan',
+  'Plt. Kepala Satuan',
+  'Wakil Kepala',
+  'Guru / Pendidik',
+  'Pengelola / Operator',
+] as const;
+
 function makeReportNumber(prefix: string, dateIso: string, npsn?: string): string {
   const cleanPrefix = (prefix || 'DKL').trim();
   const compact = (dateIso || todayISO()).replace(/-/g, '');
@@ -121,6 +130,9 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
   const [nomorSuratTugas, setNomorSuratTugas] = useState(
     editingVisit?.nomorSuratTugas ?? settings.defaultNomorSuratTugas ?? ''
   );
+  const [tanggalSuratTugas, setTanggalSuratTugas] = useState(
+    editingVisit?.tanggalSuratTugas ?? settings.defaultTanggalSuratTugas ?? ''
+  );
   const [lokasiGPS, setLokasiGPS] = useState<GPSLocation | undefined>(editingVisit?.lokasiGPS);
   const [gpsBusy, setGpsBusy] = useState(false);
   const [gpsError, setGpsError] = useState('');
@@ -143,11 +155,19 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
   const [lightboxPhoto, setLightboxPhoto] = useState<VisitPhoto | null>(null);
   const [showLivePreview, setShowLivePreview] = useState(false);
 
+  const defaultSchoolSignerRole =
+    settings.pdfFormat?.labelTtdKiriJabatan?.trim() || 'Kepala Satuan Pendidikan';
+  const [kepalaSekolahJabatan, setKepalaSekolahJabatan] = useState(
+    editingVisit?.kepalaSekolahJabatan ?? defaultSchoolSignerRole
+  );
   const [kepalaSekolahNama, setKepalaSekolahNama] = useState(
     editingVisit?.kepalaSekolahNama ?? presetSchool?.kepalaSekolah ?? ''
   );
   const [kepalaSekolahNip, setKepalaSekolahNip] = useState(
     editingVisit?.kepalaSekolahNip ?? presetSchool?.nipKepalaSekolah ?? ''
+  );
+  const [editingSchoolSigner, setEditingSchoolSigner] = useState<boolean>(
+    Boolean(!editingVisit && !presetSchool?.kepalaSekolah)
   );
   const [tandaTanganKepsek, setTandaTanganKepsek] = useState<string | undefined>(
     editingVisit?.tandaTanganKepsek
@@ -195,6 +215,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       nomorLaporan: useReportNumber ? nomorLaporan.trim() : '',
       subKegiatan: subKegiatan.trim(),
       nomorSuratTugas: nomorSuratTugas.trim(),
+      tanggalSuratTugas: tanggalSuratTugas.trim(),
       schoolId: selectedSchool.id,
       schoolSnapshot: selectedSchool,
       jenisKunjungan,
@@ -212,6 +233,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       rencanaTindakLanjut: rencanaTindakLanjut.trim(),
       targetTindakLanjut,
       photos,
+      kepalaSekolahJabatan: kepalaSekolahJabatan.trim() || defaultSchoolSignerRole,
       kepalaSekolahNama: kepalaSekolahNama.trim(),
       kepalaSekolahNip: kepalaSekolahNip.trim(),
       tandaTanganKepsek,
@@ -248,6 +270,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
     nomorLaporan,
     subKegiatan,
     nomorSuratTugas,
+    tanggalSuratTugas,
     jenisKunjungan,
     jenisLainnya,
     tanggalKunjungan,
@@ -263,6 +286,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
     rencanaTindakLanjut,
     targetTindakLanjut,
     photos,
+    kepalaSekolahJabatan,
     kepalaSekolahNama,
     kepalaSekolahNip,
     tandaTanganKepsek,
@@ -271,8 +295,10 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
 
   const handleSelectSchool = (school: School) => {
     setSelectedSchool(school);
+    setKepalaSekolahJabatan(defaultSchoolSignerRole);
     setKepalaSekolahNama(school.kepalaSekolah || '');
     setKepalaSekolahNip(school.nipKepalaSekolah || '');
+    setEditingSchoolSigner(!school.kepalaSekolah);
     setShowSchoolPicker(false);
     setSchoolSearch('');
     if (!editingVisit && useReportNumber) {
@@ -649,7 +675,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showLivePreview, selectedSchool, nomorLaporan, subKegiatan, nomorSuratTugas, jenisKunjungan, jenisLainnya, tanggalKunjungan, waktuKunjungan, namaPetugas, nipPetugas, jabatanPetugas, tujuanKunjungan, lokasiGPS, evaluasiItems, temuanUtama, rekomendasi, rencanaTindakLanjut, targetTindakLanjut, photos, kepalaSekolahNama, kepalaSekolahNip, tandaTanganKepsek, tandaTanganPetugas]);
+  }, [showLivePreview, selectedSchool, nomorLaporan, subKegiatan, nomorSuratTugas, tanggalSuratTugas, jenisKunjungan, jenisLainnya, tanggalKunjungan, waktuKunjungan, namaPetugas, nipPetugas, jabatanPetugas, tujuanKunjungan, lokasiGPS, evaluasiItems, temuanUtama, rekomendasi, rencanaTindakLanjut, targetTindakLanjut, photos, kepalaSekolahJabatan, kepalaSekolahNama, kepalaSekolahNip, tandaTanganKepsek, tandaTanganPetugas]);
 
   const cardCls =
     'rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6';
@@ -746,15 +772,26 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
                   className={inputCls}
                 />
               </div>
-              <div>
-                <label className={labelCls}>Nomor Surat Tugas</label>
-                <input
-                  type="text"
-                  value={nomorSuratTugas}
-                  onChange={(e) => setNomorSuratTugas(e.target.value)}
-                  placeholder="Contoh: 094/125/BID.PAUD-PNF/2026"
-                  className={`${inputCls} font-mono tabular-nums`}
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className={labelCls}>Nomor Surat Tugas</label>
+                  <input
+                    type="text"
+                    value={nomorSuratTugas}
+                    onChange={(e) => setNomorSuratTugas(e.target.value)}
+                    placeholder="Contoh: 094/125/BID.PAUD-PNF/2026"
+                    className={`${inputCls} font-mono tabular-nums`}
+                  />
+                </div>
+                <div>
+                  <label className={labelCls}>Tanggal Surat Tugas</label>
+                  <input
+                    type="date"
+                    value={tanggalSuratTugas}
+                    onChange={(e) => setTanggalSuratTugas(e.target.value)}
+                    className={`${inputCls} tabular-nums`}
+                  />
+                </div>
               </div>
             </div>
           </section>
@@ -1612,34 +1649,162 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
             </div>
 
             <div className="rounded-xl bg-[#F4F6FB] dark:bg-[#0B1222] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-3.5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className={labelCls}>Nama Kepala Satuan</label>
-                  <input
-                    type="text"
-                    value={kepalaSekolahNama}
-                    onChange={(e) => setKepalaSekolahNama(e.target.value)}
-                    placeholder="Nama lengkap & gelar"
-                    className={inputCls}
-                  />
-                </div>
-                <div>
-                  <label className={labelCls}>NIP Kepala Satuan</label>
-                  <input
-                    type="text"
-                    value={kepalaSekolahNip}
-                    onChange={(e) => setKepalaSekolahNip(e.target.value)}
-                    placeholder="Opsional"
-                    className={`${inputCls} font-mono tabular-nums`}
-                  />
-                </div>
-              </div>
-              <SignaturePad
-                label="Tanda Tangan Kepala Satuan Pendidikan"
-                sublabel={kepalaSekolahNama || selectedSchool?.nama}
-                value={tandaTanganKepsek}
-                onChange={setTandaTanganKepsek}
-              />
+              {(() => {
+                const activeRole = kepalaSekolahJabatan.trim() || defaultSchoolSignerRole;
+                const isCustomized =
+                  Boolean(selectedSchool) &&
+                  (kepalaSekolahNama.trim() !== (selectedSchool?.kepalaSekolah || '').trim() ||
+                    kepalaSekolahNip.trim() !== (selectedSchool?.nipKepalaSekolah || '').trim() ||
+                    activeRole !== defaultSchoolSignerRole);
+
+                const handleResetSchoolSigner = () => {
+                  if (!selectedSchool) return;
+                  setKepalaSekolahJabatan(defaultSchoolSignerRole);
+                  setKepalaSekolahNama(selectedSchool.kepalaSekolah || '');
+                  setKepalaSekolahNip(selectedSchool.nipKepalaSekolah || '');
+                  onNotify('info', 'Data penandatangan dikembalikan ke data master satuan.');
+                };
+
+                return (
+                  <>
+                    <div className="flex flex-wrap items-start justify-between gap-2.5">
+                      <div className="min-w-0 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-bold text-[#0F172A] dark:text-white">
+                            {activeRole}
+                          </span>
+                          {isCustomized && (
+                            <span className="text-[11px] font-semibold text-[#C2410C] dark:text-[#FB923C]">
+                              • Disesuaikan
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] truncate">
+                          {kepalaSekolahNama.trim() || 'Nama penandatangan belum diisi'}
+                        </p>
+                        <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] font-mono tabular-nums">
+                          NIP. {kepalaSekolahNip.trim() || '-'}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0">
+                        {isCustomized && (
+                          <button
+                            type="button"
+                            onClick={handleResetSchoolSigner}
+                            className="min-h-[34px] px-2.5 inline-flex items-center gap-1 rounded-lg border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#131D35] text-xs font-medium text-[#4E5D78] dark:text-[#94A3B8] hover:text-[#1E40AF] dark:hover:text-[#60A5FA] transition-colors"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span className="hidden sm:inline">Reset</span>
+                          </button>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setEditingSchoolSigner((v) => !v)}
+                          className={`min-h-[34px] px-3 inline-flex items-center gap-1.5 rounded-lg border text-xs font-semibold transition-colors ${
+                            editingSchoolSigner
+                              ? 'border-[#1E40AF] dark:border-[#60A5FA] bg-[#1E40AF] dark:bg-[#2563EB] text-white'
+                              : 'border-[#1E40AF]/30 dark:border-[#60A5FA]/35 bg-[#EEF3FF] dark:bg-[#162445] text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363]'
+                          }`}
+                        >
+                          {editingSchoolSigner ? (
+                            <>
+                              <Check className="w-3.5 h-3.5" />
+                              <span>Selesai Edit</span>
+                            </>
+                          ) : (
+                            <>
+                              <Pencil className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8A9BB8]">
+                      Gunakan tombol <strong>Edit</strong> jika Kepala Satuan tidak ada di tempat / diwakilkan (tidak mengubah data master satuan).
+                    </p>
+
+                    {editingSchoolSigner && (
+                      <div className="rounded-xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#243554] p-3.5 space-y-3 anim-row-enter">
+                        <div className="space-y-2">
+                          <label className={labelCls}>Jabatan Penandatangan</label>
+                          <input
+                            type="text"
+                            value={kepalaSekolahJabatan}
+                            onChange={(e) => setKepalaSekolahJabatan(e.target.value)}
+                            placeholder="Kepala Satuan Pendidikan / Plt. / Wakil / Guru"
+                            className={inputCls}
+                          />
+                          <div className="flex flex-wrap gap-1.5">
+                            {SCHOOL_SIGNER_PRESETS.map((preset) => {
+                              const selected = activeRole.toLowerCase() === preset.toLowerCase();
+                              return (
+                                <button
+                                  key={preset}
+                                  type="button"
+                                  onClick={() => setKepalaSekolahJabatan(preset)}
+                                  className={`min-h-[28px] px-2.5 rounded-lg border text-[11px] font-semibold transition-colors ${
+                                    selected
+                                      ? 'bg-[#1E40AF] dark:bg-[#2563EB] text-white border-[#1E40AF] dark:border-[#2563EB]'
+                                      : 'bg-[#F4F6FB] dark:bg-[#0B1222] text-[#4E5D78] dark:text-[#94A3B8] border-[#DDE4F0] dark:border-[#243554] hover:border-[#1E40AF]/50'
+                                  }`}
+                                >
+                                  {preset}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className={labelCls}>Nama Lengkap Penandatangan</label>
+                            <input
+                              type="text"
+                              value={kepalaSekolahNama}
+                              onChange={(e) => setKepalaSekolahNama(e.target.value)}
+                              placeholder="Nama lengkap & gelar"
+                              className={inputCls}
+                            />
+                          </div>
+                          <div>
+                            <label className={labelCls}>NIP (Opsional)</label>
+                            <input
+                              type="text"
+                              value={kepalaSekolahNip}
+                              onChange={(e) => setKepalaSekolahNip(e.target.value)}
+                              placeholder="Isi '-' atau kosongkan jika non-ASN"
+                              className={`${inputCls} font-mono tabular-nums`}
+                            />
+                          </div>
+                        </div>
+
+                        {selectedSchool && isCustomized && (
+                          <div className="flex justify-end">
+                            <button
+                              type="button"
+                              onClick={handleResetSchoolSigner}
+                              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:underline"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                              <span>Kembalikan ke Data Sekolah</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <SignaturePad
+                      label={`Tanda Tangan ${activeRole}`}
+                      sublabel={kepalaSekolahNama || selectedSchool?.nama}
+                      value={tandaTanganKepsek}
+                      onChange={setTandaTanganKepsek}
+                    />
+                  </>
+                );
+              })()}
             </div>
 
             <div className="rounded-xl bg-[#F4F6FB] dark:bg-[#0B1222] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-3.5">

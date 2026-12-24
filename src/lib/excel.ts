@@ -327,6 +327,7 @@ export function exportVisitsRecapToExcel(visits: VisitRecord[]): void {
       'Nomor Laporan': v.nomorLaporan,
       'Sub Kegiatan': v.subKegiatan || '',
       'No. Surat Tugas': v.nomorSuratTugas || '',
+      'Tanggal Surat Tugas': v.tanggalSuratTugas ? formatIndonesianDate(v.tanggalSuratTugas) : '',
       Tanggal: formatIndonesianDate(v.tanggalKunjungan),
       Waktu: v.waktuKunjungan,
       NPSN: v.schoolSnapshot.npsn,

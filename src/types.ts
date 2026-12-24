@@ -73,6 +73,7 @@ export interface VisitRecord {
   nomorLaporan: string;
   subKegiatan?: string; // Dasar Kegiatan / Kunjungan: Sub Kegiatan
   nomorSuratTugas?: string; // Dasar Kegiatan / Kunjungan: Nomor Surat Tugas
+  tanggalSuratTugas?: string; // Dasar Kegiatan / Kunjungan: Tanggal Surat Tugas (YYYY-MM-DD)
   schoolId: string;
   schoolSnapshot: School;
   jenisKunjungan: VisitType;
@@ -90,6 +91,7 @@ export interface VisitRecord {
   rencanaTindakLanjut: string;
   targetTindakLanjut: string;
   photos: VisitPhoto[];
+  kepalaSekolahJabatan?: string; // Jabatan penandatangan pihak sekolah (antisipasi Kepsek berhalangan)
   kepalaSekolahNama: string;
   kepalaSekolahNip: string;
   tandaTanganKepsek?: string; // PNG dataURL
@@ -137,6 +139,7 @@ export interface InspectorSettings {
   jabatanPetugas: string;
   defaultSubKegiatan?: string;
   defaultNomorSuratTugas?: string;
+  defaultTanggalSuratTugas?: string;
   radiusVerifikasiMeter: number;
   watermarkFoto: boolean;
   tandaTanganPetugasDefault?: string;

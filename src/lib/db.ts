@@ -127,6 +127,7 @@ export const DEFAULT_SETTINGS: InspectorSettings = {
   jabatanPetugas: 'Penilik / Pengawas PAUD & PNF',
   defaultSubKegiatan: '',
   defaultNomorSuratTugas: '',
+  defaultTanggalSuratTugas: '',
   radiusVerifikasiMeter: 250,
   watermarkFoto: true,
   pdfFormat: DEFAULT_PDF_FORMAT,

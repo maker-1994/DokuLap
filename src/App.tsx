@@ -381,15 +381,22 @@ export default function App() {
       </aside>
 
       {/* Mobile Compact Top Header (56px) */}
-      <header className="lg:hidden sticky top-0 z-30 h-14 px-4 bg-white/92 dark:bg-[#0D1528]/92 backdrop-blur-md border-b border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-between gap-3 transition-colors">
+      <header className="lg:hidden sticky top-0 z-30 h-14 px-3.5 bg-white/92 dark:bg-[#0D1528]/92 backdrop-blur-md border-b border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-between gap-2 transition-colors">
         <button
           type="button"
           onClick={() => setActiveTab('beranda')}
-          className="flex items-center gap-2.5 whitespace-nowrap shrink-0"
+          className="flex items-center gap-2 min-w-0 text-left"
         >
           <img src="./icon.svg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
-          <span className="text-base font-bold tracking-tight text-[#0F172A] dark:text-white">
-            DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
+          <span className="min-w-0 flex flex-col items-start leading-none">
+            <span className="text-sm font-bold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap">
+              DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
+            </span>
+            <span className="header-acronym-wrap mt-0.5 max-w-full">
+              <span className="header-acronym-text header-acronym-text-mobile truncate">
+                Dokumentasi Lapangan Tiap Sudut
+              </span>
+            </span>
           </span>
         </button>
 
@@ -409,12 +416,19 @@ export default function App() {
       <div className="relative z-10 flex-1 lg:pl-64 flex flex-col min-h-[calc(100vh-56px)] lg:min-h-screen pb-20 lg:pb-0">
         {/* Clean Desktop Top Bar */}
         <header className="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between gap-8 bg-[#F4F6FB]/85 dark:bg-[#080D1B]/85 backdrop-blur-md border-b border-[#DDE4F0]/80 dark:border-[#1E2B45]/80">
-          <div className="flex items-center gap-2 text-sm min-w-0">
-            <span className="text-[#1E40AF] dark:text-[#60A5FA] font-semibold whitespace-nowrap">
-              DiLap-TiSu
+          <div className="flex items-center gap-2.5 text-sm min-w-0">
+            <span className="text-[#1E40AF] dark:text-[#60A5FA] font-bold whitespace-nowrap">
+              DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
+            </span>
+            <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334155]">•</span>
+            <span className="header-acronym-wrap header-acronym-underline min-w-0">
+              <span className="header-acronym-dot" aria-hidden="true" />
+              <span className="header-acronym-text truncate">
+                Dokumentasi Lapangan Tiap Sudut
+              </span>
             </span>
             <span aria-hidden="true" className="text-[#EA580C] dark:text-[#FB923C] font-bold">/</span>
-            <span className="font-semibold text-[#0F172A] dark:text-white truncate">
+            <span className="font-semibold text-[#0F172A] dark:text-white whitespace-nowrap shrink-0">
               {currentNav.title}
             </span>
           </div>
@@ -514,7 +528,7 @@ export default function App() {
         </main>
 
         {/* Application Footer */}
-        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-3.5 border-t border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-start">
+        <footer className="max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-2.5 border-t border-[#DDE4F0] dark:border-[#1E2B45] flex items-center justify-start">
           <span className="footer-creator-badge" aria-label="Created by Yanto">
             <span className="footer-creator-dot" aria-hidden="true" />
             <span className="footer-creator-text">Created by Yanto</span>

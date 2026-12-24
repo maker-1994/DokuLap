@@ -211,17 +211,27 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
             <h3 className="text-sm font-bold text-[#0F172A] dark:text-white">
               Dasar Kegiatan / Kunjungan
             </h3>
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
-              <div>
+            <dl className="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-2.5 text-sm">
+              <div className="sm:col-span-3">
                 <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Sub Kegiatan</dt>
                 <dd className="font-medium text-[#0F172A] dark:text-white mt-0.5">
                   {visit.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-'}
                 </dd>
               </div>
-              <div>
+              <div className="sm:col-span-2">
                 <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Nomor Surat Tugas</dt>
                 <dd className="font-medium text-[#0F172A] dark:text-white font-mono text-xs tabular-nums mt-0.5">
                   {visit.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#4E5D78] dark:text-[#94A3B8]">Tanggal Surat Tugas</dt>
+                <dd className="font-medium text-[#0F172A] dark:text-white mt-0.5">
+                  {(visit.tanggalSuratTugas?.trim() || settings.defaultTanggalSuratTugas?.trim())
+                    ? formatIndonesianDate(
+                        visit.tanggalSuratTugas?.trim() || settings.defaultTanggalSuratTugas?.trim() || ''
+                      )
+                    : '-'}
                 </dd>
               </div>
             </dl>
@@ -393,7 +403,11 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
-                <p className="text-xs text-[#4E5D78] mb-2">Kepala Satuan Pendidikan</p>
+                <p className="text-xs text-[#4E5D78] mb-2">
+                  {visit.kepalaSekolahJabatan?.trim() ||
+                    settings.pdfFormat?.labelTtdKiriJabatan ||
+                    'Kepala Satuan Pendidikan'}
+                </p>
                 {visit.tandaTanganKepsek ? (
                   <img
                     src={visit.tandaTanganKepsek}

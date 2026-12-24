@@ -270,22 +270,49 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
                     <span className="inline-block w-1 h-3.5 shrink-0" style={{ backgroundColor: accent }} />
                     <span>{nextLetter()}. DASAR KEGIATAN / KUNJUNGAN</span>
                   </h5>
-                  <div
-                    className="border border-[#CBD5E1] px-3 py-2 text-[10px] sm:text-[11px] space-y-1"
-                    style={{ backgroundColor: `${accent}12` }}
-                  >
-                    <div className="grid grid-cols-[18px_118px_10px_1fr] gap-x-1 items-start">
-                      <span className="font-bold text-center" style={{ color: accent }}>1.</span>
-                      <span className="font-bold">Sub Kegiatan</span>
-                      <span>:</span>
-                      <span>{sample.subKegiatan}</span>
-                    </div>
-                    <div className="grid grid-cols-[18px_118px_10px_1fr] gap-x-1 items-start">
-                      <span className="font-bold text-center" style={{ color: accent }}>2.</span>
-                      <span className="font-bold">Surat Tugas Nomor</span>
-                      <span>:</span>
-                      <span className="font-mono">{sample.nomorSuratTugas}</span>
-                    </div>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-[10px] sm:text-[11px]">
+                      <tbody>
+                        <tr>
+                          <td
+                            className="border border-[#CBD5E1] bg-[#F1F5F9] font-bold text-center px-1.5 py-1.5 w-[5%]"
+                            style={{ color: accent }}
+                          >
+                            1.
+                          </td>
+                          <td className="border border-[#CBD5E1] bg-[#F1F5F9] font-bold px-2 py-1.5 w-[16%]">
+                            Sub Kegiatan
+                          </td>
+                          <td colSpan={3} className="border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[#0F172A]">
+                            {sample.subKegiatan?.trim() || settings.defaultSubKegiatan?.trim() || '-'}
+                          </td>
+                        </tr>
+                        <tr>
+                          <td
+                            className="border border-[#CBD5E1] bg-[#F1F5F9] font-bold text-center px-1.5 py-1.5"
+                            style={{ color: accent }}
+                          >
+                            2.
+                          </td>
+                          <td className="border border-[#CBD5E1] bg-[#F1F5F9] font-bold px-2 py-1.5">
+                            Surat Tugas
+                          </td>
+                          <td className="border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[#0F172A] font-mono w-[44%]">
+                            {sample.nomorSuratTugas?.trim() || settings.defaultNomorSuratTugas?.trim() || '-'}
+                          </td>
+                          <td className="border border-[#CBD5E1] bg-[#F1F5F9] font-bold px-2 py-1.5 w-[15%] whitespace-nowrap">
+                            Tanggal Surat
+                          </td>
+                          <td className="border border-[#CBD5E1] bg-white px-2.5 py-1.5 text-[#0F172A] w-[20%] whitespace-nowrap">
+                            {(sample.tanggalSuratTugas?.trim() || settings.defaultTanggalSuratTugas?.trim())
+                              ? formatIndonesianDate(
+                                  sample.tanggalSuratTugas?.trim() || settings.defaultTanggalSuratTugas?.trim() || ''
+                                )
+                              : '-'}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
                   </div>
                 </section>
 
@@ -480,7 +507,9 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
                   <div className="grid grid-cols-2 gap-6 text-center">
                     <div className="space-y-0.5">
                       <p>{fmt.labelTtdKiriAtas || 'Mengetahui,'}</p>
-                      <p className="font-bold">{fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan'}</p>
+                      <p className="font-bold">
+                        {sample.kepalaSekolahJabatan?.trim() || fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan'}
+                      </p>
                       <div className="h-16 flex items-center justify-center my-1">
                         {sample.tandaTanganKepsek && (
                           <img src={sample.tandaTanganKepsek} alt="Tanda tangan contoh kepala satuan" className="max-h-14 object-contain" />

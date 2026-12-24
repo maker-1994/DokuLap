@@ -727,15 +727,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 className={inputCls}
               />
             </div>
-            <div>
-              <label className={labelCls}>Nomor Surat Tugas Default</label>
-              <input
-                type="text"
-                value={form.defaultNomorSuratTugas ?? ''}
-                onChange={(e) => setForm({ ...form, defaultNomorSuratTugas: e.target.value })}
-                placeholder="094/125/BID.PAUD-PNF/2026"
-                className={`${inputCls} font-mono tabular-nums`}
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="sm:col-span-2">
+                <label className={labelCls}>Nomor Surat Tugas Default</label>
+                <input
+                  type="text"
+                  value={form.defaultNomorSuratTugas ?? ''}
+                  onChange={(e) => setForm({ ...form, defaultNomorSuratTugas: e.target.value })}
+                  placeholder="094/125/BID.PAUD-PNF/2026"
+                  className={`${inputCls} font-mono tabular-nums`}
+                />
+              </div>
+              <div>
+                <label className={labelCls}>Tanggal Surat Default</label>
+                <input
+                  type="date"
+                  value={form.defaultTanggalSuratTugas ?? ''}
+                  onChange={(e) => setForm({ ...form, defaultTanggalSuratTugas: e.target.value })}
+                  className={`${inputCls} tabular-nums`}
+                />
+              </div>
             </div>
           </div>
 
