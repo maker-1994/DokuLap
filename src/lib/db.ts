@@ -131,6 +131,7 @@ export const DEFAULT_SETTINGS: InspectorSettings = {
   defaultTanggalSuratTugas: '',
   radiusVerifikasiMeter: 250,
   watermarkFoto: true,
+  tandaTanganPetugasScale: 100,
   pdfFormat: DEFAULT_PDF_FORMAT,
 };
 

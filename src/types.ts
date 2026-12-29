@@ -97,6 +97,7 @@ export interface VisitRecord {
   kepalaSekolahNip: string;
   tandaTanganKepsek?: string; // PNG dataURL
   tandaTanganPetugas?: string; // PNG dataURL
+  tandaTanganPetugasScale?: number; // Skala ukuran gambar TTD petugas (50-160%)
   cloudArchive?: CloudArchiveInfo;
   status: VisitRecordStatus;
   createdAt: string;
@@ -145,6 +146,7 @@ export interface InspectorSettings {
   radiusVerifikasiMeter: number;
   watermarkFoto: boolean;
   tandaTanganPetugasDefault?: string;
+  tandaTanganPetugasScale?: number; // Skala ukuran gambar TTD default petugas (50-160%)
   pdfFormat: PDFReportFormat;
 }
 

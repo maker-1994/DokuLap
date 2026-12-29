@@ -512,36 +512,59 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
                     <div />
                     <p>{s.kabupatenKota}, {formatIndonesianDate(sample.tanggalKunjungan)}</p>
                   </div>
-                  <div className="grid grid-cols-2 gap-6 text-center">
-                    {includeKepsekSig ? (
-                      <div className="space-y-0.5">
-                        <p>{fmt.labelTtdKiriAtas || 'Mengetahui,'}</p>
-                        <p className="font-bold">
-                          {sample.kepalaSekolahJabatan?.trim() || fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan'}
-                        </p>
-                        <div className="h-16 flex items-center justify-center my-1">
-                          {sample.tandaTanganKepsek && (
-                            <img src={sample.tandaTanganKepsek} alt="Tanda tangan contoh kepala satuan" className="max-h-14 object-contain" />
-                          )}
-                        </div>
-                        <p className="font-bold underline underline-offset-2">{sample.kepalaSekolahNama}</p>
-                        <p className="text-[10px] text-[#475569]">NIP. {sample.kepalaSekolahNip}</p>
-                      </div>
-                    ) : (
-                      <div />
-                    )}
-                    <div className="space-y-0.5">
-                      <p>{fmt.labelTtdKananAtas || 'Petugas yang Melaksanakan,'}</p>
-                      <p className="font-bold">{sample.jabatanPetugas}</p>
-                      <div className="h-16 flex items-center justify-center my-1">
-                        {sample.tandaTanganPetugas && (
-                          <img src={sample.tandaTanganPetugas} alt="Tanda tangan petugas" className="max-h-14 object-contain" />
+                  {(() => {
+                    const rawScale =
+                      sample.tandaTanganPetugasScale ?? settings.tandaTanganPetugasScale ?? 100;
+                    const petugasSigScale = Math.min(
+                      1.6,
+                      Math.max(0.5, (Number.isFinite(rawScale) ? rawScale : 100) / 100)
+                    );
+                    const petugasImgH = Math.round(56 * petugasSigScale);
+                    const sigBoxH = Math.max(includeKepsekSig ? 44 : 26, petugasImgH);
+                    return (
+                      <div className="grid grid-cols-2 gap-6 text-center">
+                        {includeKepsekSig ? (
+                          <div className="space-y-0 leading-tight">
+                            <p>{fmt.labelTtdKiriAtas || 'Mengetahui,'}</p>
+                            <p className="font-bold">
+                              {sample.kepalaSekolahJabatan?.trim() || fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan'}
+                            </p>
+                            <div
+                              className="flex items-center justify-center my-0 leading-none"
+                              style={{ height: `${sigBoxH}px` }}
+                            >
+                              {sample.tandaTanganKepsek && (
+                                <img src={sample.tandaTanganKepsek} alt="Tanda tangan contoh kepala satuan" className="block max-h-12 object-contain" />
+                              )}
+                            </div>
+                            <p className="font-bold underline underline-offset-2">{sample.kepalaSekolahNama}</p>
+                            <p className="text-[10px] text-[#475569]">NIP. {sample.kepalaSekolahNip}</p>
+                          </div>
+                        ) : (
+                          <div />
                         )}
+                        <div className="space-y-0 leading-tight">
+                          <p>{fmt.labelTtdKananAtas || 'Petugas yang Melaksanakan,'}</p>
+                          <p className="font-bold">{sample.jabatanPetugas}</p>
+                          <div
+                            className="flex items-center justify-center my-0 leading-none"
+                            style={{ height: `${sigBoxH}px` }}
+                          >
+                            {sample.tandaTanganPetugas && (
+                              <img
+                                src={sample.tandaTanganPetugas}
+                                alt="Tanda tangan petugas"
+                                style={{ height: `${petugasImgH}px` }}
+                                className="block max-w-full object-contain"
+                              />
+                            )}
+                          </div>
+                          <p className="font-bold underline underline-offset-2">{sample.namaPetugas}</p>
+                          <p className="text-[10px] text-[#475569]">NIP. {sample.nipPetugas}</p>
+                        </div>
                       </div>
-                      <p className="font-bold underline underline-offset-2">{sample.namaPetugas}</p>
-                      <p className="text-[10px] text-[#475569]">NIP. {sample.nipPetugas}</p>
-                    </div>
-                  </div>
+                    );
+                  })()}
 
                   {fmt.tampilkanTembusan && fmt.isiTembusan.trim() && (
                     <div className="pt-4 text-[10px]">

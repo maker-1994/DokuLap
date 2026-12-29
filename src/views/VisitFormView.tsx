@@ -178,6 +178,9 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
   const [tandaTanganPetugas, setTandaTanganPetugas] = useState<string | undefined>(
     editingVisit?.tandaTanganPetugas ?? settings.tandaTanganPetugasDefault
   );
+  const [tandaTanganPetugasScale, setTandaTanganPetugasScale] = useState<number>(
+    editingVisit?.tandaTanganPetugasScale ?? settings.tandaTanganPetugasScale ?? 100
+  );
 
   const [saving, setSaving] = useState(false);
   const [lastAutosaved, setLastAutosaved] = useState<string | null>(null);
@@ -242,6 +245,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       kepalaSekolahNip: kepalaSekolahNip.trim(),
       tandaTanganKepsek,
       tandaTanganPetugas,
+      tandaTanganPetugasScale,
       status,
       cloudArchive: editingVisit?.cloudArchive,
       createdAt: editingVisit?.createdAt ?? new Date().toISOString(),
@@ -1843,6 +1847,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
                       type="button"
                       onClick={() => {
                         setTandaTanganPetugas(settings.tandaTanganPetugasDefault);
+                        setTandaTanganPetugasScale(settings.tandaTanganPetugasScale ?? 100);
                         onNotify('info', 'Tanda tangan default petugas diterapkan.');
                       }}
                       className="min-h-[34px] px-3 inline-flex items-center gap-1.5 rounded-lg border border-[#1E40AF]/30 dark:border-[#60A5FA]/35 bg-[#EEF3FF] dark:bg-[#162445] text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA] hover:bg-[#DFE9FF] dark:hover:bg-[#1E3363] transition-colors"
@@ -1856,7 +1861,14 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
                 label="Tanda Tangan Petugas Kunjungan"
                 sublabel={namaPetugas || jabatanPetugas}
                 value={tandaTanganPetugas}
-                onChange={setTandaTanganPetugas}
+                onChange={(sig) => {
+                  setTandaTanganPetugas(sig);
+                  setTandaTanganPetugasScale(
+                    sig && sig === settings.tandaTanganPetugasDefault
+                      ? (settings.tandaTanganPetugasScale ?? 100)
+                      : 100
+                  );
+                }}
               />
             </div>
           </section>

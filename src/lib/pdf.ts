@@ -525,7 +525,13 @@ export async function generateVisitPDF(
 
   // ==================== BLOK PENGESAHAN RESMI ====================
   const includeKepsekSig = visit.gunakanTtdKepsek ?? (fmt.tampilkanTtdKepsek !== false);
-  const needHeight = fmt.tampilkanTembusan ? 82 : 62;
+  const rawPetugasScale = visit.tandaTanganPetugasScale ?? settings.tandaTanganPetugasScale ?? 100;
+  const petugasSigScale = Math.min(1.6, Math.max(0.5, (Number.isFinite(rawPetugasScale) ? rawPetugasScale : 100) / 100));
+  const baseSigHeight = 23;
+  const baseSigWidth = 52;
+  const petugasSigHeight = baseSigHeight * petugasSigScale;
+  const extraSigHeight = Math.max(0, petugasSigHeight - baseSigHeight);
+  const needHeight = (fmt.tampilkanTembusan ? 82 : 62) + extraSigHeight;
   if (y > pageHeight - needHeight) {
     doc.addPage();
     y = 22;
@@ -558,27 +564,32 @@ export async function generateVisitPDF(
     doc.text(leftJabLines, leftCenterX, y, { align: 'center' });
   }
   doc.text(rightJabLines, rightCenterX, y, { align: 'center' });
-  y += Math.max(leftJabLines.length, rightJabLines.length) * 4 + 1;
+  y += (Math.max(leftJabLines.length, rightJabLines.length) - 1) * 3.5 + 1.2;
 
-  const sigHeight = 23;
-  const sigWidth = 52;
+  const maxSigWidth = colW - 4;
+  const petugasDrawScale = Math.min(petugasSigScale, maxSigWidth / baseSigWidth);
+  const petugasDrawW = baseSigWidth * petugasDrawScale;
+  const petugasDrawH = baseSigHeight * petugasDrawScale;
+  const rowSigHeight = Math.max(baseSigHeight, petugasDrawH);
 
   if (includeKepsekSig && visit.tandaTanganKepsek) {
     try {
-      doc.addImage(visit.tandaTanganKepsek, 'PNG', leftCenterX - sigWidth / 2, y, sigWidth, sigHeight, undefined, 'FAST');
+      const kepsekY = y + (rowSigHeight - baseSigHeight) / 2;
+      doc.addImage(visit.tandaTanganKepsek, 'PNG', leftCenterX - baseSigWidth / 2, kepsekY, baseSigWidth, baseSigHeight, undefined, 'FAST');
     } catch {
       // ignore invalid signature
     }
   }
   if (visit.tandaTanganPetugas) {
     try {
-      doc.addImage(visit.tandaTanganPetugas, 'PNG', rightCenterX - sigWidth / 2, y, sigWidth, sigHeight, undefined, 'FAST');
+      const petugasY = y + (rowSigHeight - petugasDrawH) / 2;
+      doc.addImage(visit.tandaTanganPetugas, 'PNG', rightCenterX - petugasDrawW / 2, petugasY, petugasDrawW, petugasDrawH, undefined, 'FAST');
     } catch {
       // ignore invalid signature
     }
   }
 
-  y += sigHeight + 3;
+  y += rowSigHeight + 1.2;
 
   // Nama penanda tangan dengan garis bawah presisi sesuai panjang nama
   const leftName = visit.kepalaSekolahNama || '( .................................... )';
@@ -1116,6 +1127,7 @@ export function createSampleVisitForPreview(settings: InspectorSettings): VisitR
     kepalaSekolahNip: '197804122005012008',
     tandaTanganKepsek: createSampleSignatureDataUrl('kepsek'),
     tandaTanganPetugas: settings.tandaTanganPetugasDefault || createSampleSignatureDataUrl('petugas'),
+    tandaTanganPetugasScale: settings.tandaTanganPetugasScale ?? 100,
     status: 'selesai',
     createdAt: todayIso,
     updatedAt: todayIso,

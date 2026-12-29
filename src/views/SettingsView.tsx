@@ -769,9 +769,23 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div className="pt-2 border-t border-[#E9EEF7] dark:border-[#1E2B45]">
             <SignaturePad
               label="Tanda Tangan Default Petugas"
-              sublabel="Digunakan otomatis setiap membuat laporan baru"
+              sublabel="Goreskan langsung atau unggah file JPG/PNG — otomatis digunakan saat membuat laporan baru"
               value={form.tandaTanganPetugasDefault}
-              onChange={(sig) => setForm({ ...form, tandaTanganPetugasDefault: sig })}
+              onChange={(sig) =>
+                setForm({
+                  ...form,
+                  tandaTanganPetugasDefault: sig,
+                  tandaTanganPetugasScale: sig ? (form.tandaTanganPetugasScale ?? 100) : 100,
+                })
+              }
+              allowUpload
+              onUploadSuccess={(msg) => onNotify('success', msg)}
+              onUploadError={(msg) => onNotify('error', msg)}
+              scalePct={form.tandaTanganPetugasScale ?? 100}
+              onScaleChange={(pct) => setForm({ ...form, tandaTanganPetugasScale: pct })}
+              previewName={form.namaPetugas}
+              previewNip={form.nipPetugas}
+              previewRole={form.jabatanPetugas}
             />
           </div>
         </section>

@@ -404,6 +404,14 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
             {(() => {
               const includeKepsek =
                 visit.gunakanTtdKepsek ?? (settings.pdfFormat?.tampilkanTtdKepsek !== false);
+              const rawScale =
+                visit.tandaTanganPetugasScale ?? settings.tandaTanganPetugasScale ?? 100;
+              const petugasSigScale = Math.min(
+                1.6,
+                Math.max(0.5, (Number.isFinite(rawScale) ? rawScale : 100) / 100)
+              );
+              const petugasImgH = Math.round(72 * petugasSigScale);
+              const sigBoxMinH = includeKepsek ? Math.max(56, petugasImgH) : Math.max(36, petugasImgH);
               return (
                 <>
                   <div
@@ -413,47 +421,58 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
                   >
                     {includeKepsek && (
                       <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
-                        <p className="text-xs text-[#4E5D78] mb-2">
+                        <p className="text-xs text-[#4E5D78] mb-0.5 leading-tight">
                           {visit.kepalaSekolahJabatan?.trim() ||
                             settings.pdfFormat?.labelTtdKiriJabatan ||
                             'Kepala Satuan Pendidikan'}
                         </p>
-                        {visit.tandaTanganKepsek ? (
-                          <img
-                            src={visit.tandaTanganKepsek}
-                            alt="Tanda tangan Kepala Satuan"
-                            className="h-20 mx-auto object-contain"
-                          />
-                        ) : (
-                          <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
-                            Belum ditandatangani
-                          </div>
-                        )}
-                        <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
+                        <div
+                          className="flex items-center justify-center leading-none"
+                          style={{ minHeight: `${sigBoxMinH}px` }}
+                        >
+                          {visit.tandaTanganKepsek ? (
+                            <img
+                              src={visit.tandaTanganKepsek}
+                              alt="Tanda tangan Kepala Satuan"
+                              className="block h-16 mx-auto object-contain"
+                            />
+                          ) : (
+                            <span className="text-xs text-[#94A3B8]">
+                              Belum ditandatangani
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm font-semibold mt-0.5 pt-1 border-t border-[#DDE4F0] leading-tight">
                           {visit.kepalaSekolahNama || '-'}
                         </p>
-                        <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
+                        <p className="text-xs text-[#4E5D78] font-mono tabular-nums leading-tight">
                           NIP. {visit.kepalaSekolahNip || '-'}
                         </p>
                       </div>
                     )}
                     <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
-                      <p className="text-xs text-[#4E5D78] mb-2">Petugas Kunjungan</p>
-                      {visit.tandaTanganPetugas ? (
-                        <img
-                          src={visit.tandaTanganPetugas}
-                          alt="Tanda tangan Petugas"
-                          className="h-20 mx-auto object-contain"
-                        />
-                      ) : (
-                        <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
-                          Belum ditandatangani
-                        </div>
-                      )}
-                      <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
+                      <p className="text-xs text-[#4E5D78] mb-0.5 leading-tight">Petugas Kunjungan</p>
+                      <div
+                        className="flex items-center justify-center leading-none"
+                        style={{ minHeight: `${sigBoxMinH}px` }}
+                      >
+                        {visit.tandaTanganPetugas ? (
+                          <img
+                            src={visit.tandaTanganPetugas}
+                            alt="Tanda tangan Petugas"
+                            style={{ height: `${petugasImgH}px` }}
+                            className="block mx-auto max-w-full object-contain"
+                          />
+                        ) : (
+                          <span className="text-xs text-[#94A3B8]">
+                            Belum ditandatangani
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-sm font-semibold mt-0.5 pt-1 border-t border-[#DDE4F0] leading-tight">
                         {visit.namaPetugas || '-'}
                       </p>
-                      <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
+                      <p className="text-xs text-[#4E5D78] font-mono tabular-nums leading-tight">
                         NIP. {visit.nipPetugas || '-'}
                       </p>
                     </div>
