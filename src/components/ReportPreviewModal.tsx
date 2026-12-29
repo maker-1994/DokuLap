@@ -83,8 +83,16 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
   const countBaik = sample.evaluasiItems.filter((i) => i.status === 'Baik').length;
   const countPerbaikan = sample.evaluasiItems.filter((i) => i.status === 'Perlu Perbaikan').length;
   const countKritis = sample.evaluasiItems.filter((i) => i.status === 'Kritis').length;
+  const includeKepsekSig = sample.gunakanTtdKepsek ?? (fmt.tampilkanTtdKepsek !== false);
   const hasPhotoPage = fmt.tampilkanFoto && sample.photos.length > 0;
-  const totalPages = hasPhotoPage ? 2 : 1;
+  const photosPerPage = fmt.kolomFoto === 3 ? 9 : 4;
+  const photoPages: VisitRecord['photos'][] = [];
+  if (hasPhotoPage) {
+    for (let i = 0; i < sample.photos.length; i += photosPerPage) {
+      photoPages.push(sample.photos.slice(i, i + photosPerPage));
+    }
+  }
+  const totalPages = 1 + photoPages.length;
 
   // Dynamic section letter numbering matching pdf.ts
   let secIdx = 0;
@@ -97,8 +105,8 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
 
   const footerLeft =
     fmt.tampilkanNomorSurat !== false && sample.nomorLaporan
-      ? `${fmt.catatanKaki || 'DiLap-TiSu'}  ·  ${sample.nomorLaporan}`
-      : fmt.catatanKaki || 'DiLap-TiSu';
+      ? `${fmt.catatanKaki || 'DokuLap'}  ·  ${sample.nomorLaporan}`
+      : fmt.catatanKaki || 'DokuLap';
 
   const paperMaxW = fmt.ukuranKertas === 'f4' ? 'max-w-[820px]' : 'max-w-[794px]';
 
@@ -505,19 +513,23 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
                     <p>{s.kabupatenKota}, {formatIndonesianDate(sample.tanggalKunjungan)}</p>
                   </div>
                   <div className="grid grid-cols-2 gap-6 text-center">
-                    <div className="space-y-0.5">
-                      <p>{fmt.labelTtdKiriAtas || 'Mengetahui,'}</p>
-                      <p className="font-bold">
-                        {sample.kepalaSekolahJabatan?.trim() || fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan'}
-                      </p>
-                      <div className="h-16 flex items-center justify-center my-1">
-                        {sample.tandaTanganKepsek && (
-                          <img src={sample.tandaTanganKepsek} alt="Tanda tangan contoh kepala satuan" className="max-h-14 object-contain" />
-                        )}
+                    {includeKepsekSig ? (
+                      <div className="space-y-0.5">
+                        <p>{fmt.labelTtdKiriAtas || 'Mengetahui,'}</p>
+                        <p className="font-bold">
+                          {sample.kepalaSekolahJabatan?.trim() || fmt.labelTtdKiriJabatan || 'Kepala Satuan Pendidikan'}
+                        </p>
+                        <div className="h-16 flex items-center justify-center my-1">
+                          {sample.tandaTanganKepsek && (
+                            <img src={sample.tandaTanganKepsek} alt="Tanda tangan contoh kepala satuan" className="max-h-14 object-contain" />
+                          )}
+                        </div>
+                        <p className="font-bold underline underline-offset-2">{sample.kepalaSekolahNama}</p>
+                        <p className="text-[10px] text-[#475569]">NIP. {sample.kepalaSekolahNip}</p>
                       </div>
-                      <p className="font-bold underline underline-offset-2">{sample.kepalaSekolahNama}</p>
-                      <p className="text-[10px] text-[#475569]">NIP. {sample.kepalaSekolahNip}</p>
-                    </div>
+                    ) : (
+                      <div />
+                    )}
                     <div className="space-y-0.5">
                       <p>{fmt.labelTtdKananAtas || 'Petugas yang Melaksanakan,'}</p>
                       <p className="font-bold">{sample.jabatanPetugas}</p>
@@ -549,83 +561,105 @@ export const ReportPreviewModal: React.FC<ReportPreviewModalProps> = ({
               </footer>
             </article>
 
-            {/* ==================== PAGE 2: LAMPIRAN FOTO ==================== */}
-            {hasPhotoPage && (
-              <article
-                className={`${paperMaxW} mx-auto bg-white text-[#0F172A] shadow-xl rounded-sm border border-[#CBD5E1] px-5 sm:px-10 pt-5 pb-6 sm:pb-8 flex flex-col justify-between min-h-[540px]`}
-              >
-                <div className="space-y-4">
-                  {/* Continuation top hairline */}
-                  <div className="h-[2px] w-full" style={{ backgroundColor: accent }} />
+            {/* ==================== LAMPIRAN FOTO (4 FOTO BESAR / HALAMAN) ==================== */}
+            {photoPages.map((pagePhotos, pageIdx) => {
+              const pageNumber = pageIdx + 2;
+              const startIndex = pageIdx * photosPerPage;
+              const headingTitle =
+                pageIdx === 0
+                  ? `${nextLetter()}. DOKUMENTASI FOTO LAPANGAN (${sample.photos.length} FOTO)`
+                  : 'DOKUMENTASI FOTO LAPANGAN (LANJUTAN)';
+              return (
+                <article
+                  key={`photo-page-${pageIdx}`}
+                  className={`${paperMaxW} mx-auto bg-white text-[#0F172A] shadow-xl rounded-sm border border-[#CBD5E1] ${
+                    fmt.kolomFoto === 3 ? 'px-5 sm:px-10' : 'px-4 sm:px-7'
+                  } pt-5 pb-6 sm:pb-7 flex flex-col justify-between min-h-[540px]`}
+                >
+                  <div className="space-y-3.5">
+                    {/* Continuation top hairline */}
+                    <div className="h-[2px] w-full" style={{ backgroundColor: accent }} />
 
-                  {/* Formal Lampiran Header */}
-                  <div className="flex justify-end">
-                    <div className="text-[10px] text-[#475569] min-w-[240px] space-y-0.5">
-                      <p className="font-bold text-[#0F172A]">LAMPIRAN LAPORAN KUNJUNGAN</p>
-                      {fmt.tampilkanNomorSurat !== false && sample.nomorLaporan && (
-                        <p>Nomor : {sample.nomorLaporan}</p>
-                      )}
-                      <p>Tanggal : {formatIndonesianDate(sample.tanggalKunjungan)}</p>
-                      <p>Satuan : {s.nama} ({s.npsn})</p>
-                    </div>
+                    {/* Formal Lampiran Header on first attachment page */}
+                    {pageIdx === 0 && (
+                      <div className="flex justify-end">
+                        <div className="text-[10px] text-[#475569] min-w-[240px] space-y-0.5">
+                          <p className="font-bold text-[#0F172A]">LAMPIRAN LAPORAN KUNJUNGAN</p>
+                          {fmt.tampilkanNomorSurat !== false && sample.nomorLaporan && (
+                            <p>Nomor : {sample.nomorLaporan}</p>
+                          )}
+                          <p>Tanggal : {formatIndonesianDate(sample.tanggalKunjungan)}</p>
+                          <p>Satuan : {s.nama} ({s.npsn})</p>
+                        </div>
+                      </div>
+                    )}
+
+                    <section className="space-y-3">
+                      <h5 className="flex items-center gap-2 text-[11px] font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-1">
+                        <span className="inline-block w-1 h-3.5 shrink-0" style={{ backgroundColor: accent }} />
+                        <span>{headingTitle}</span>
+                      </h5>
+
+                      <div
+                        className={`grid ${
+                          fmt.kolomFoto === 3
+                            ? 'grid-cols-1 sm:grid-cols-3 gap-3'
+                            : 'grid-cols-1 sm:grid-cols-2 gap-3.5'
+                        }`}
+                      >
+                        {pagePhotos.map((photo, localIdx) => {
+                          const globalIdx = startIndex + localIdx;
+                          return (
+                            <figure
+                              key={photo.id}
+                              className="rounded border border-[#CBD5E1] overflow-hidden bg-white flex flex-col"
+                            >
+                              <div
+                                className={`${
+                                  fmt.kolomFoto === 3 ? 'p-1.5 h-[145px]' : 'p-1.5 h-[220px] sm:h-[245px]'
+                                } bg-white flex items-center justify-center`}
+                              >
+                                <img
+                                  src={photo.dataUrl}
+                                  alt={photo.caption}
+                                  className="w-full h-full object-contain"
+                                />
+                              </div>
+                              <figcaption className="bg-[#F1F5F9] border-t border-[#CBD5E1] px-2.5 py-2 text-[10px] space-y-0.5">
+                                <p className="font-bold text-[#0F172A] line-clamp-2">
+                                  Gambar {globalIdx + 1}.{' '}
+                                  <span className="font-normal">
+                                    {photo.caption?.trim() || 'Dokumentasi lapangan'}
+                                  </span>
+                                </p>
+                                <p className="text-[9px] text-[#475569] font-mono">
+                                  {new Date(photo.takenAt).toLocaleString('id-ID', {
+                                    day: '2-digit',
+                                    month: 'short',
+                                    year: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                  })}
+                                  {fmt.kolomFoto !== 3 && photo.latitude !== undefined && photo.longitude !== undefined
+                                    ? `  ·  ${photo.latitude.toFixed(5)}, ${photo.longitude.toFixed(5)}`
+                                    : ''}
+                                </p>
+                              </figcaption>
+                            </figure>
+                          );
+                        })}
+                      </div>
+                    </section>
                   </div>
 
-                  <section className="space-y-3">
-                    <h5 className="flex items-center gap-2 text-[11px] font-bold text-[#0F172A] border-b border-[#CBD5E1] pb-1">
-                      <span className="inline-block w-1 h-3.5 shrink-0" style={{ backgroundColor: accent }} />
-                      <span>{nextLetter()}. DOKUMENTASI FOTO LAPANGAN ({sample.photos.length} FOTO)</span>
-                    </h5>
-
-                    <div
-                      className={`grid gap-4 ${
-                        fmt.kolomFoto === 3 ? 'grid-cols-1 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2'
-                      }`}
-                    >
-                      {sample.photos.map((photo, idx) => (
-                        <figure
-                          key={photo.id}
-                          className="rounded border border-[#CBD5E1] overflow-hidden bg-white flex flex-col"
-                        >
-                          <div className="p-2 bg-white flex items-center justify-center">
-                            <img
-                              src={photo.dataUrl}
-                              alt={photo.caption}
-                              className="w-full aspect-[3/2] object-cover"
-                            />
-                          </div>
-                          <figcaption className="bg-[#F1F5F9] border-t border-[#CBD5E1] px-2.5 py-2 text-[10px] space-y-0.5">
-                            <p className="font-bold text-[#0F172A]">
-                              Gambar {idx + 1}.{' '}
-                              <span className="font-normal">
-                                {photo.caption?.trim() || 'Dokumentasi lapangan'}
-                              </span>
-                            </p>
-                            <p className="text-[9px] text-[#475569] font-mono">
-                              {new Date(photo.takenAt).toLocaleString('id-ID', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })}
-                              {fmt.kolomFoto !== 3 && photo.latitude !== undefined && photo.longitude !== undefined
-                                ? `  ·  ${photo.latitude.toFixed(5)}, ${photo.longitude.toFixed(5)}`
-                                : ''}
-                            </p>
-                          </figcaption>
-                        </figure>
-                      ))}
-                    </div>
-                  </section>
-                </div>
-
-                {/* FOOTER HALAMAN 2 */}
-                <footer className="mt-8 pt-2 border-t border-[#CBD5E1] flex items-center justify-between gap-2 text-[9px] text-[#475569]">
-                  <span className="truncate">{footerLeft}</span>
-                  <span className="font-bold shrink-0">Halaman 2 dari {totalPages}</span>
-                </footer>
-              </article>
-            )}
+                  {/* FOOTER HALAMAN LAMPIRAN */}
+                  <footer className="mt-6 pt-2 border-t border-[#CBD5E1] flex items-center justify-between gap-2 text-[9px] text-[#475569]">
+                    <span className="truncate">{footerLeft}</span>
+                    <span className="font-bold shrink-0">Halaman {pageNumber} dari {totalPages}</span>
+                  </footer>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

@@ -73,7 +73,7 @@ function isStandaloneApp(): boolean {
 
 function micPermissionHint(): string {
   if (isStandaloneApp()) {
-    return 'Izin mikrofon ditolak. Buka Pengaturan HP → Aplikasi → DiLap-TiSu / Browser → Izin → Mikrofon lalu pilih Izinkan. Alternatif: tekan ikon mikrofon pada keyboard HP Anda.';
+    return 'Izin mikrofon ditolak. Buka Pengaturan HP → Aplikasi → DokuLap / Browser → Izin → Mikrofon lalu pilih Izinkan. Alternatif: tekan ikon mikrofon pada keyboard HP Anda.';
   }
   return 'Izin mikrofon ditolak. Ketuk ikon gembok/setelan di bilah alamat browser, izinkan Mikrofon, lalu coba lagi. Alternatif: tekan ikon mikrofon pada keyboard HP Anda.';
 }

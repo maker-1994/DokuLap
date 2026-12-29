@@ -18,7 +18,7 @@ export async function exportFullBackup(): Promise<void> {
     getSettings(),
   ]);
   const payload: BackupPayload = {
-    app: 'DiLap-TiSu',
+    app: 'DokuLap',
     version: 2,
     exportedAt: new Date().toISOString(),
     schools,
@@ -27,7 +27,7 @@ export async function exportFullBackup(): Promise<void> {
   };
   const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
   const dateStr = new Date().toISOString().slice(0, 10);
-  triggerBlobDownload(blob, `Backup_DiLap-TiSu_${dateStr}.json`);
+  triggerBlobDownload(blob, `Backup_DokuLap_${dateStr}.json`);
 }
 
 export async function importFullBackup(file: File): Promise<{ schools: number; visits: number }> {

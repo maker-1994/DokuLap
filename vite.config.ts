@@ -19,8 +19,8 @@ export default defineConfig(() => {
         includeManifestIcons: false,
         manifest: {
           id: './',
-          name: 'DiLap-TiSu — Dokumentasi Lapangan Tiap Sudut',
-          short_name: 'DiLap-TiSu',
+          name: 'DokuLap — Dokumentasi Lapangan',
+          short_name: 'DokuLap',
           description: 'Aplikasi dokumentasi kunjungan lapangan satuan pendidikan PAUD & Nonformal (TK/KB/SPS/TPA/PKBM/SKB) berbasis mobile dan offline dengan impor Excel Dapodik, GPS, dikte suara, foto bukti, tanda tangan digital, dan laporan PDF format dinas.',
           theme_color: '#1E40AF',
           background_color: '#F4F6FB',

@@ -1,6 +1,6 @@
-# Rancangan Database Lintas Perangkat — DiLap-TiSu
+# Rancangan Database Lintas Perangkat — DokuLap
 
-Dokumen ini merancang arsitektur penyimpanan data **satuan pendidikan** (dan laporan kunjungan) pada **DiLap-TiSu (Dokumentasi Lapangan Tiap Sudut)** agar dapat diakses dari perangkat mana pun **tanpa wajib login akun Google**, sambil tetap mempertahankan mode **offline-first**.
+Dokumen ini merancang arsitektur penyimpanan data **satuan pendidikan** (dan laporan kunjungan) pada **DokuLap (Dokumentasi Lapangan)** agar dapat diakses dari perangkat mana pun **tanpa wajib login akun Google**, sambil tetap mempertahankan mode **offline-first**.
 
 ---
 
@@ -9,7 +9,7 @@ Dokumen ini merancang arsitektur penyimpanan data **satuan pendidikan** (dan lap
 ```
 ┌──────────────────────────────────────────┐
 │  Perangkat Lapangan (HP / Tablet / PC)   │
-│  DiLap-TiSu PWA                          │
+│  DokuLap PWA                          │
 │  ┌────────────────────────────────────┐  │
 │  │ IndexedDB Lokal (Sumber Kerja)     │  │  ← Tetap cepat & bisa dipakai tanpa sinyal
 │  │ • schools   • visits   • settings  │  │

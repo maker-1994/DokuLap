@@ -53,7 +53,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[#DDE4F0] dark:border-[#1E2B45]">
           <div>
             <h3 className="text-base font-bold text-[#0F172A] dark:text-white">
-              Panduan Instal DiLap-TiSu
+              Panduan Instal DokuLap
             </h3>
             <p className="text-xs text-[#4E5D78] dark:text-[#94A3B8] mt-0.5">
               Pasang di HP, tablet, atau laptop agar bisa dibuka cepat &amp; offline.
@@ -96,7 +96,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
                   type="text"
                   readOnly
                   value={appUrl}
-                  aria-label="Link aplikasi DiLap-TiSu"
+                  aria-label="Link aplikasi DokuLap"
                   className="flex-1 min-w-0 min-h-[38px] rounded-lg border border-[#C6D3E8] dark:border-[#2B3F63] bg-white dark:bg-[#0B1222] px-3 text-xs font-mono text-[#0F172A] dark:text-[#EEF2F9]"
                 />
                 <button
@@ -153,7 +153,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
                   Pilih <strong className="text-[#0F172A] dark:text-white">Instal aplikasi</strong> atau <strong className="text-[#0F172A] dark:text-white">Tambahkan ke layar utama</strong>.
                 </li>
                 <li>
-                  Konfirmasi <strong className="text-[#0F172A] dark:text-white">Instal</strong>. Ikon <strong>DiLap-TiSu</strong> akan muncul di layar utama HP Anda dan bisa dibuka tanpa internet.
+                  Konfirmasi <strong className="text-[#0F172A] dark:text-white">Instal</strong>. Ikon <strong>DokuLap</strong> akan muncul di layar utama HP Anda dan bisa dibuka tanpa internet.
                 </li>
               </ol>
             )}
@@ -170,7 +170,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
                   Gulir ke bawah lalu pilih <strong className="text-[#0F172A] dark:text-white">Tambahkan ke Layar Utama (Add to Home Screen)</strong>.
                 </li>
                 <li>
-                  Ketuk <strong className="text-[#0F172A] dark:text-white">Tambah</strong>. Aplikasi DiLap-TiSu siap digunakan layar penuh seperti aplikasi asli.
+                  Ketuk <strong className="text-[#0F172A] dark:text-white">Tambah</strong>. Aplikasi DokuLap siap digunakan layar penuh seperti aplikasi asli.
                 </li>
               </ol>
             )}
@@ -181,7 +181,7 @@ export const InstallGuideModal: React.FC<InstallGuideModalProps> = ({
                   Buka link aplikasi menggunakan <strong className="text-[#0F172A] dark:text-white">Google Chrome</strong> atau <strong className="text-[#0F172A] dark:text-white">Microsoft Edge</strong> di Windows/Mac.
                 </li>
                 <li>
-                  Klik ikon <strong className="text-[#0F172A] dark:text-white">Instal DiLap-TiSu</strong> (ikon layar/unduh) di sisi kanan bilah alamat browser, atau lewat menu <strong className="text-[#0F172A] dark:text-white">⋮ → Simpan &amp; bagikan → Instal halaman sebagai aplikasi</strong>.
+                  Klik ikon <strong className="text-[#0F172A] dark:text-white">Instal DokuLap</strong> (ikon layar/unduh) di sisi kanan bilah alamat browser, atau lewat menu <strong className="text-[#0F172A] dark:text-white">⋮ → Simpan &amp; bagikan → Instal halaman sebagai aplikasi</strong>.
                 </li>
                 <li>
                   Klik <strong className="text-[#0F172A] dark:text-white">Instal</strong>. Aplikasi akan berjalan di jendela terpisah dan tersedia di Start Menu / Dock.

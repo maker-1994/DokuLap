@@ -163,7 +163,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <p className="text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA]">
-              DiLap-TiSu · <span className="text-[#EA580C] dark:text-[#FB923C]">Dokumentasi Lapangan Tiap Sudut · PAUD &amp; Nonformal</span>
+              DokuLap · <span className="text-[#EA580C] dark:text-[#FB923C]">Dokumentasi Lapangan · PAUD &amp; Nonformal</span>
             </p>
             {inspectorName && (
               <h1 className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-white text-balance leading-[1.18]">

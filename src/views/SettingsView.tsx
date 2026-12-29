@@ -521,8 +521,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 onChange={(e) => updatePdf('kolomFoto', Number(e.target.value) === 3 ? 3 : 2)}
                 className={inputCls}
               >
-                <option value={2}>2 Kolom (Foto Besar)</option>
-                <option value={3}>3 Kolom (Ringkas)</option>
+                <option value={2}>2 × 2 Grid — 4 Foto / Halaman (Besar)</option>
+                <option value={3}>3 Kolom — Ringkas</option>
               </select>
             </div>
           </div>
@@ -592,13 +592,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <p className="text-xs font-semibold text-[#4E5D78] dark:text-[#94A3B8]">
               Bagian yang Ditampilkan di Laporan
             </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs text-[#0F172A] dark:text-[#EEF2F9]">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-xs text-[#0F172A] dark:text-[#EEF2F9]">
               {(
                 [
                   ['tampilkanGPS', 'Verifikasi GPS'],
                   ['tampilkanEvaluasi', 'Tabel Evaluasi'],
                   ['tampilkanTindakLanjut', 'Tindak Lanjut'],
                   ['tampilkanFoto', 'Lampiran Foto'],
+                  ['tampilkanTtdKepsek', 'TTD Kepala Sekolah'],
                 ] as const
               ).map(([key, label]) => (
                 <label
@@ -607,7 +608,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 >
                   <input
                     type="checkbox"
-                    checked={Boolean(fmt[key])}
+                    checked={key === 'tampilkanTtdKepsek' ? fmt[key] !== false : Boolean(fmt[key])}
                     onChange={(e) => updatePdf(key, e.target.checked)}
                     className="h-4 w-4 accent-[#1E40AF]"
                   />
@@ -809,7 +810,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             type="button"
             onClick={async () => {
               await exportFullBackup();
-              onNotify('success', 'File cadangan data DiLap-TiSu berhasil diunduh.');
+              onNotify('success', 'File cadangan data DokuLap berhasil diunduh.');
             }}
             className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-white dark:bg-[#152038] text-sm font-semibold text-[#0F172A] dark:text-[#EEF2F9] hover:bg-[#F4F6FB] dark:hover:bg-[#1A2847]"
           >

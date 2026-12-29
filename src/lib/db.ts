@@ -101,6 +101,7 @@ export const DEFAULT_PDF_FORMAT: PDFReportFormat = {
   subJudulInstansi: 'BIDANG PEMBINAAN PAUD DAN PENDIDIKAN NONFORMAL',
   tampilkanNomorSurat: true,
   prefixNomorSurat: 'DKL',
+  tampilkanTtdKepsek: true,
   labelTtdKiriAtas: 'Mengetahui,',
   labelTtdKiriJabatan: 'Kepala Satuan Pendidikan',
   labelTtdKananAtas: 'Petugas yang Melaksanakan,',
@@ -109,7 +110,7 @@ export const DEFAULT_PDF_FORMAT: PDFReportFormat = {
   tampilkanTindakLanjut: true,
   tampilkanFoto: true,
   kolomFoto: 2,
-  catatanKaki: 'Dokumen dicetak melalui DiLap-TiSu (Dokumentasi Lapangan Tiap Sudut)',
+  catatanKaki: 'Dokumen dicetak melalui DokuLap (Dokumentasi Lapangan)',
   tampilkanTembusan: false,
   isiTembusan: '1. Kepala Dinas Pendidikan\n2. Arsip Bidang PAUD & Nonformal\n3. Satuan Pendidikan yang bersangkutan',
 };

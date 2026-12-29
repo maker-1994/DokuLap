@@ -1,11 +1,11 @@
-# Panduan Instalasi DiLap-TiSu di Perangkat Lain
+# Panduan Instalasi DokuLap di Perangkat Lain
 
-**DiLap-TiSu** *(Dokumentasi Lapangan Tiap Sudut)* adalah aplikasi web progresif (**PWA**) yang dapat dipasang langsung di HP Android, iPhone/iPad, tablet, maupun laptop/PC **tanpa Play Store atau App Store**, serta dapat digunakan secara **offline**.
+**DokuLap** *(Dokumentasi Lapangan)* adalah aplikasi web progresif (**PWA**) yang dapat dipasang langsung di HP Android, iPhone/iPad, tablet, maupun laptop/PC **tanpa Play Store atau App Store**, serta dapat digunakan secara **offline**.
 
 ---
 
 ## 1. Persiapan
-Siapkan tautan (URL) aplikasi DiLap-TiSu yang sudah dipublikasikan (misalnya alamat GitHub Pages atau Vercel Anda).  
+Siapkan tautan (URL) aplikasi DokuLap yang sudah dipublikasikan (misalnya alamat GitHub Pages atau Vercel Anda).  
 Anda juga bisa menyalinnya langsung dari dalam aplikasi melalui menu **Setelan â†’ Panduan Instal**.
 
 ---
@@ -16,7 +16,7 @@ Anda juga bisa menyalinnya langsung dari dalam aplikasi melalui menu **Setelan â
 2. Ketuk tombol **Pasang** di kanan atas aplikasi, atau ketuk menu **â‹®** (titik tiga) di pojok kanan atas Chrome.
 3. Pilih **Instal aplikasi** atau **Tambahkan ke layar utama**.
 4. Ketuk **Instal** untuk mengonfirmasi.
-5. Ikon **DiLap-TiSu** akan muncul di layar utama HP Anda dan dapat dijalankan tanpa koneksi internet.
+5. Ikon **DokuLap** akan muncul di layar utama HP Anda dan dapat dijalankan tanpa koneksi internet.
 
 ---
 
@@ -25,7 +25,7 @@ Anda juga bisa menyalinnya langsung dari dalam aplikasi melalui menu **Setelan â
 2. Ketuk tombol **Bagikan (Share)** *(ikon kotak dengan panah ke atas)* di bilah bawah/atas Safari.
 3. Gulir ke bawah lalu pilih **Tambahkan ke Layar Utama (Add to Home Screen)**.
 4. Ketuk **Tambah** di pojok kanan atas.
-5. Aplikasi **DiLap-TiSu** siap dibuka layar penuh dari layar utama.
+5. Aplikasi **DokuLap** siap dibuka layar penuh dari layar utama.
 
 ---
 
@@ -40,7 +40,7 @@ Anda juga bisa menyalinnya langsung dari dalam aplikasi melalui menu **Setelan â
 ## 5. Menghubungkan Data di Perangkat Baru (Tanpa Login Google)
 Agar master data satuan pendidikan langsung muncul dan arsip laporan tersimpan ke Google Drive yang sama:
 
-1. Buka aplikasi **DiLap-TiSu** di perangkat baru.
+1. Buka aplikasi **DokuLap** di perangkat baru.
 2. Masuk ke menu **Setelan â†’ Sinkronisasi Cloud (Database & Drive)**.
 3. Masukkan:
    - **URL Web App Apps Script** *(yang berakhiran `/exec`, bukan `/dev`)*

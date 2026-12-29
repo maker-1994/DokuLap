@@ -155,6 +155,9 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
   const [lightboxPhoto, setLightboxPhoto] = useState<VisitPhoto | null>(null);
   const [showLivePreview, setShowLivePreview] = useState(false);
 
+  const [gunakanTtdKepsek, setGunakanTtdKepsek] = useState<boolean>(
+    editingVisit?.gunakanTtdKepsek ?? (settings.pdfFormat?.tampilkanTtdKepsek !== false)
+  );
   const defaultSchoolSignerRole =
     settings.pdfFormat?.labelTtdKiriJabatan?.trim() || 'Kepala Satuan Pendidikan';
   const [kepalaSekolahJabatan, setKepalaSekolahJabatan] = useState(
@@ -233,6 +236,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       rencanaTindakLanjut: rencanaTindakLanjut.trim(),
       targetTindakLanjut,
       photos,
+      gunakanTtdKepsek,
       kepalaSekolahJabatan: kepalaSekolahJabatan.trim() || defaultSchoolSignerRole,
       kepalaSekolahNama: kepalaSekolahNama.trim(),
       kepalaSekolahNip: kepalaSekolahNip.trim(),
@@ -286,6 +290,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
     rencanaTindakLanjut,
     targetTindakLanjut,
     photos,
+    gunakanTtdKepsek,
     kepalaSekolahJabatan,
     kepalaSekolahNama,
     kepalaSekolahNip,
@@ -471,7 +476,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       for (const file of imageFiles) {
         const watermarkLines = settings.watermarkFoto
           ? [
-              selectedSchool ? `${selectedSchool.nama} (${selectedSchool.npsn})` : 'DiLap-TiSu',
+              selectedSchool ? `${selectedSchool.nama} (${selectedSchool.npsn})` : 'DokuLap',
               nowStr,
               lokasiGPS
                 ? lokasiGPS.accuracy === 0
@@ -603,7 +608,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
     1: Boolean(selectedSchool && lokasiGPS),
     2: evalSummary.assessed > 0 || Boolean(temuanUtama.trim()),
     3: photos.length > 0,
-    4: Boolean(tandaTanganKepsek && tandaTanganPetugas),
+    4: Boolean((!gunakanTtdKepsek || tandaTanganKepsek) && tandaTanganPetugas),
   };
 
   const completionChecklist = [
@@ -642,8 +647,12 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
     },
     {
       label: 'TTD Kepala Satuan',
-      detail: tandaTanganKepsek ? 'Sudah ditandatangani' : 'Belum ditandatangani',
-      done: Boolean(tandaTanganKepsek),
+      detail: !gunakanTtdKepsek
+        ? 'Tidak digunakan'
+        : tandaTanganKepsek
+          ? 'Sudah ditandatangani'
+          : 'Belum ditandatangani',
+      done: !gunakanTtdKepsek || Boolean(tandaTanganKepsek),
       step: 4,
     },
     {
@@ -675,7 +684,7 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
       return null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showLivePreview, selectedSchool, nomorLaporan, subKegiatan, nomorSuratTugas, tanggalSuratTugas, jenisKunjungan, jenisLainnya, tanggalKunjungan, waktuKunjungan, namaPetugas, nipPetugas, jabatanPetugas, tujuanKunjungan, lokasiGPS, evaluasiItems, temuanUtama, rekomendasi, rencanaTindakLanjut, targetTindakLanjut, photos, kepalaSekolahJabatan, kepalaSekolahNama, kepalaSekolahNip, tandaTanganKepsek, tandaTanganPetugas]);
+  }, [showLivePreview, selectedSchool, nomorLaporan, subKegiatan, nomorSuratTugas, tanggalSuratTugas, jenisKunjungan, jenisLainnya, tanggalKunjungan, waktuKunjungan, namaPetugas, nipPetugas, jabatanPetugas, tujuanKunjungan, lokasiGPS, evaluasiItems, temuanUtama, rekomendasi, rencanaTindakLanjut, targetTindakLanjut, photos, gunakanTtdKepsek, kepalaSekolahJabatan, kepalaSekolahNama, kepalaSekolahNip, tandaTanganKepsek, tandaTanganPetugas]);
 
   const cardCls =
     'rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6';
@@ -1649,7 +1658,26 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
             </div>
 
             <div className="rounded-xl bg-[#F4F6FB] dark:bg-[#0B1222] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 space-y-3.5">
-              {(() => {
+              <label className="flex items-start gap-3 cursor-pointer select-none pb-3 border-b border-[#DDE4F0] dark:border-[#1E2B45]">
+                <input
+                  type="checkbox"
+                  checked={gunakanTtdKepsek}
+                  onChange={(e) => setGunakanTtdKepsek(e.target.checked)}
+                  className="mt-0.5 h-5 w-5 accent-[#1E40AF] shrink-0"
+                />
+                <span className="text-xs sm:text-sm font-semibold text-[#0F172A] dark:text-white leading-snug">
+                  Gunakan Tanda Tangan Kepala Sekolah / Satuan
+                  <span className="block text-[11px] font-normal text-[#64748B] dark:text-[#8A9BB8] mt-0.5">
+                    Matikan jika laporan hanya ditandatangani oleh Petugas Kunjungan.
+                  </span>
+                </span>
+              </label>
+
+              {!gunakanTtdKepsek ? (
+                <div className="rounded-xl border border-dashed border-[#CBD5E1] dark:border-[#2B3F63] bg-white/60 dark:bg-[#0F172A]/60 px-3.5 py-3 text-xs text-[#4E5D78] dark:text-[#94A3B8] leading-relaxed">
+                  Kolom tanda tangan pihak sekolah tidak ditampilkan pada laporan PDF maupun pratinjau. Laporan akan disahkan langsung oleh <strong>Petugas Kunjungan</strong>.
+                </div>
+              ) : (() => {
                 const activeRole = kepalaSekolahJabatan.trim() || defaultSchoolSignerRole;
                 const isCustomized =
                   Boolean(selectedSchool) &&

@@ -401,52 +401,71 @@ export const VisitDetailModal: React.FC<VisitDetailModalProps> = ({
             <h3 className="text-sm font-bold text-[#0F172A] dark:text-white mb-3">
               Pengesahan Tanda Tangan Digital
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
-                <p className="text-xs text-[#4E5D78] mb-2">
-                  {visit.kepalaSekolahJabatan?.trim() ||
-                    settings.pdfFormat?.labelTtdKiriJabatan ||
-                    'Kepala Satuan Pendidikan'}
-                </p>
-                {visit.tandaTanganKepsek ? (
-                  <img
-                    src={visit.tandaTanganKepsek}
-                    alt="Tanda tangan Kepala Satuan"
-                    className="h-20 mx-auto object-contain"
-                  />
-                ) : (
-                  <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
-                    Belum ditandatangani
+            {(() => {
+              const includeKepsek =
+                visit.gunakanTtdKepsek ?? (settings.pdfFormat?.tampilkanTtdKepsek !== false);
+              return (
+                <>
+                  <div
+                    className={`grid grid-cols-1 gap-4 ${
+                      includeKepsek ? 'sm:grid-cols-2' : 'sm:max-w-sm sm:mx-auto'
+                    }`}
+                  >
+                    {includeKepsek && (
+                      <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
+                        <p className="text-xs text-[#4E5D78] mb-2">
+                          {visit.kepalaSekolahJabatan?.trim() ||
+                            settings.pdfFormat?.labelTtdKiriJabatan ||
+                            'Kepala Satuan Pendidikan'}
+                        </p>
+                        {visit.tandaTanganKepsek ? (
+                          <img
+                            src={visit.tandaTanganKepsek}
+                            alt="Tanda tangan Kepala Satuan"
+                            className="h-20 mx-auto object-contain"
+                          />
+                        ) : (
+                          <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
+                            Belum ditandatangani
+                          </div>
+                        )}
+                        <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
+                          {visit.kepalaSekolahNama || '-'}
+                        </p>
+                        <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
+                          NIP. {visit.kepalaSekolahNip || '-'}
+                        </p>
+                      </div>
+                    )}
+                    <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
+                      <p className="text-xs text-[#4E5D78] mb-2">Petugas Kunjungan</p>
+                      {visit.tandaTanganPetugas ? (
+                        <img
+                          src={visit.tandaTanganPetugas}
+                          alt="Tanda tangan Petugas"
+                          className="h-20 mx-auto object-contain"
+                        />
+                      ) : (
+                        <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
+                          Belum ditandatangani
+                        </div>
+                      )}
+                      <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
+                        {visit.namaPetugas || '-'}
+                      </p>
+                      <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
+                        NIP. {visit.nipPetugas || '-'}
+                      </p>
+                    </div>
                   </div>
-                )}
-                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
-                  {visit.kepalaSekolahNama || '-'}
-                </p>
-                <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
-                  NIP. {visit.kepalaSekolahNip || '-'}
-                </p>
-              </div>
-              <div className="rounded-xl border border-[#DDE4F0] p-3 text-center bg-white text-[#0F172A]">
-                <p className="text-xs text-[#4E5D78] mb-2">Petugas Kunjungan</p>
-                {visit.tandaTanganPetugas ? (
-                  <img
-                    src={visit.tandaTanganPetugas}
-                    alt="Tanda tangan Petugas"
-                    className="h-20 mx-auto object-contain"
-                  />
-                ) : (
-                  <div className="h-20 flex items-center justify-center text-xs text-[#94A3B8]">
-                    Belum ditandatangani
-                  </div>
-                )}
-                <p className="text-sm font-semibold mt-2 pt-2 border-t border-[#DDE4F0]">
-                  {visit.namaPetugas || '-'}
-                </p>
-                <p className="text-xs text-[#4E5D78] font-mono tabular-nums">
-                  NIP. {visit.nipPetugas || '-'}
-                </p>
-              </div>
-            </div>
+                  {!includeKepsek && (
+                    <p className="text-[11px] text-[#64748B] dark:text-[#8A9BB8] text-center mt-2.5">
+                      TTD Kepala Satuan dinonaktifkan pada laporan ini.
+                    </p>
+                  )}
+                </>
+              );
+            })()}
           </section>
         </div>
 

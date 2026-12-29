@@ -1,4 +1,4 @@
-# DiLap-TiSu — Dokumentasi Lapangan Tiap Sudut
+# DokuLap — Dokumentasi Lapangan
 
 Aplikasi web progresif (PWA) offline-first untuk mendokumentasikan kunjungan lapangan satuan pendidikan **PAUD & Nonformal** (**TK, KB, SPS, TPA, PKBM, SKB**).
 

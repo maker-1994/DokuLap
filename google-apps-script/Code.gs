@@ -1,5 +1,5 @@
 /**
- * DiLap-TiSu (Dokumentasi Lapangan Tiap Sudut)
+ * DokuLap (Dokumentasi Lapangan)
  * Backend Google Apps Script:
  *   1. Master Data Satuan Pendidikan -> Google Sheets (tab: Master_Satuan)
  *   2. Arsip Laporan PDF & Foto Bukti -> Google Drive + log di Google Sheets (tab: Log_Arsip_Laporan)
@@ -7,17 +7,17 @@
  * CARA PAKAI SINGKAT:
  *   1. Buka Google Sheet baru -> Ekstensi -> Apps Script.
  *   2. Hapus kode bawaan, tempel seluruh file Code.gs ini, lalu Simpan.
- *   3. Pilih fungsi "setupDiLapTiSu" di toolbar atas -> klik Jalankan (Run) dan setujui izin.
+ *   3. Pilih fungsi "setupDokuLap" di toolbar atas -> klik Jalankan (Run) dan setujui izin.
  *   4. Buka Setelan Proyek (ikon roda gigi) -> Properti skrip -> pastikan ACCESS_CODE diisi PIN/kode rahasia tim.
  *   5. Klik Terapkan (Deploy) -> Deployment baru -> Aplikasi web:
  *        - Jalankan sebagai: Saya (Me)
  *        - Yang memiliki akses: Siapa saja (Anyone)
- *   6. Salin URL Web App (/exec) dan Kode Akses ke DiLap-TiSu -> menu Setelan -> Sinkronisasi Cloud.
+ *   6. Salin URL Web App (/exec) dan Kode Akses ke DokuLap -> menu Setelan -> Sinkronisasi Cloud.
  */
 
 var SHEET_SCHOOLS = 'Master_Satuan';
 var SHEET_ARCHIVE_LOG = 'Log_Arsip_Laporan';
-var ROOT_FOLDER_NAME = 'DiLap-TiSu - Arsip Dokumentasi';
+var ROOT_FOLDER_NAME = 'DokuLap - Arsip Dokumentasi';
 
 var SCHOOL_HEADERS = [
   'id',
@@ -64,6 +64,10 @@ var ALLOWED_JENJANG = { TK: true, KB: true, SPS: true, TPA: true, PKBM: true, SK
 /**
  * Jalankan fungsi ini SEKALI setelah menempelkan Code.gs.
  */
+function setupDokuLap() {
+  return setupDiLapTiSu();
+}
+
 function setupDiLapTiSu() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   ensureSheet_(ss, SHEET_SCHOOLS, SCHOOL_HEADERS);
@@ -89,7 +93,7 @@ function setupDiLapTiSu() {
     props.setProperty('ACCESS_CODE', 'GANTI-KODE-INI-2026');
   }
 
-  Logger.log('Setup DiLap-TiSu selesai!');
+  Logger.log('Setup DokuLap selesai!');
   Logger.log('Spreadsheet: ' + ss.getName());
   Logger.log('Folder Google Drive: ' + folder.getName() + ' (' + folder.getUrl() + ')');
   Logger.log('ACCESS_CODE saat ini: ' + props.getProperty('ACCESS_CODE') + ' (segera ganti di Properti skrip!)');
@@ -98,8 +102,8 @@ function setupDiLapTiSu() {
 function doGet() {
   return jsonResponse_({
     ok: true,
-    service: 'DiLap-TiSu Apps Script API',
-    message: 'Endpoint aktif. Gunakan POST dari aplikasi DiLap-TiSu.',
+    service: 'DokuLap Apps Script API',
+    message: 'Endpoint aktif. Gunakan POST dari aplikasi DokuLap.',
   });
 }
 

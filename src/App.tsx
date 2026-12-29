@@ -332,7 +332,7 @@ export default function App() {
               className="w-8 h-8 rounded-xl shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
             />
             <span className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-white">
-              DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
+              Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
             </span>
           </button>
         </div>
@@ -390,11 +390,11 @@ export default function App() {
           <img src="./icon.svg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
           <span className="min-w-0 flex flex-col items-start leading-none">
             <span className="text-sm font-bold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap">
-              DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
+              Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
             </span>
             <span className="header-acronym-wrap mt-0.5 max-w-full">
               <span className="header-acronym-text header-acronym-text-mobile truncate">
-                Dokumentasi Lapangan Tiap Sudut
+                Dokumentasi Lapangan
               </span>
             </span>
           </span>
@@ -418,13 +418,13 @@ export default function App() {
         <header className="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between gap-8 bg-[#F4F6FB]/85 dark:bg-[#080D1B]/85 backdrop-blur-md border-b border-[#DDE4F0]/80 dark:border-[#1E2B45]/80">
           <div className="flex items-center gap-2.5 text-sm min-w-0">
             <span className="text-[#1E40AF] dark:text-[#60A5FA] font-bold whitespace-nowrap">
-              DiLap-<span className="text-[#EA580C] dark:text-[#FB923C]">TiSu</span>
+              Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
             </span>
             <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334155]">•</span>
             <span className="header-acronym-wrap header-acronym-underline min-w-0">
               <span className="header-acronym-dot" aria-hidden="true" />
               <span className="header-acronym-text truncate">
-                Dokumentasi Lapangan Tiap Sudut
+                Dokumentasi Lapangan
               </span>
             </span>
             <span aria-hidden="true" className="text-[#EA580C] dark:text-[#FB923C] font-bold">/</span>

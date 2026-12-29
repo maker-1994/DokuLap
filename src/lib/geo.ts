@@ -111,7 +111,7 @@ function getStandaloneHint(): string {
     window.matchMedia?.('(display-mode: standalone)')?.matches ||
     (window.navigator as unknown as { standalone?: boolean })?.standalone === true;
   if (standalone) {
-    return ' Buka Pengaturan HP → Aplikasi → DiLap-TiSu / Browser → Izin → Lokasi lalu pilih Izinkan.';
+    return ' Buka Pengaturan HP → Aplikasi → DokuLap / Browser → Izin → Lokasi lalu pilih Izinkan.';
   }
   return ' Ketuk ikon gembok/setelan di bilah alamat browser, lalu aktifkan izin Lokasi dan muat ulang halaman.';
 }

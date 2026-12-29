@@ -91,6 +91,7 @@ export interface VisitRecord {
   rencanaTindakLanjut: string;
   targetTindakLanjut: string;
   photos: VisitPhoto[];
+  gunakanTtdKepsek?: boolean; // Aktifkan/nonaktifkan TTD kepala satuan pada laporan kunjungan ini
   kepalaSekolahJabatan?: string; // Jabatan penandatangan pihak sekolah (antisipasi Kepsek berhalangan)
   kepalaSekolahNama: string;
   kepalaSekolahNip: string;
@@ -112,6 +113,7 @@ export interface PDFReportFormat {
   subJudulInstansi: string; // Baris 3 kop (opsional: Bidang PAUD dan PNF)
   tampilkanNomorSurat: boolean; // Toggle tampilkan / sembunyikan nomor surat
   prefixNomorSurat: string; // Contoh: DKL / 421.1 / BID.PAUD
+  tampilkanTtdKepsek: boolean; // Toggle tampilkan / sembunyikan TTD kepala sekolah
   labelTtdKiriAtas: string;
   labelTtdKiriJabatan: string;
   labelTtdKananAtas: string;
