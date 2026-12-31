@@ -34,6 +34,7 @@ import {
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { ThemeToggle } from './components/ThemeToggle';
 import { Toast, type ToastMessage } from './components/Toast';
+import { SaveSuccessPopup, type SaveSuccessState } from './components/SaveSuccessPopup';
 import { SchoolModal } from './components/SchoolModal';
 import { VisitDetailModal } from './components/VisitDetailModal';
 import { HomeView } from './views/HomeView';
@@ -85,6 +86,7 @@ export default function App() {
   const [editingSchool, setEditingSchool] = useState<School | null>(null);
   const [newlyAddedSchool, setNewlyAddedSchool] = useState<School | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [savePopup, setSavePopup] = useState<SaveSuccessState | null>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackTop, setShowBackTop] = useState(false);
 
@@ -121,7 +123,7 @@ export default function App() {
       }
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
-        meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#1E40AF');
+        meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#0E2866');
       }
     } catch {
       // Ignore DOM update errors in restricted contexts
@@ -139,6 +141,10 @@ export default function App() {
 
   const notify = useCallback((type: ToastMessage['type'], text: string) => {
     setToast({ id: `${Date.now()}`, type, text });
+  }, []);
+
+  const showSaveSuccess = useCallback((subtitle?: string) => {
+    setSavePopup({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, subtitle });
   }, []);
 
   const loadAll = useCallback(async () => {
@@ -233,11 +239,10 @@ export default function App() {
     const updated = await getAllVisits();
     setVisits(updated);
     if (!silent) {
-      notify(
-        'success',
+      showSaveSuccess(
         visit.status === 'selesai'
-          ? `Laporan ${visit.schoolSnapshot.nama} berhasil disimpan.`
-          : `Draft kunjungan ${visit.schoolSnapshot.nama} tersimpan.`
+          ? `Laporan ${visit.schoolSnapshot.nama}`
+          : `Draft kunjungan ${visit.schoolSnapshot.nama}`
       );
       if (visit.status === 'selesai') {
         setEditingVisit(visit);
@@ -264,7 +269,7 @@ export default function App() {
     if (activeTab === 'kunjungan') {
       setNewlyAddedSchool(school);
     }
-    notify('success', `Data ${school.nama} berhasil disimpan.`);
+    showSaveSuccess(`Data ${school.nama}`);
     const cfg = loadCloudConfig();
     if (isOnline && cfg.autoSyncSchools && isCloudConfigured(cfg)) {
       void handleSyncSheets(true);
@@ -298,28 +303,26 @@ export default function App() {
   const handleSaveSettings = async (next: InspectorSettings) => {
     await saveSettings(next);
     setSettings(next);
+    showSaveSuccess('Pengaturan profil & format laporan dinas');
   };
 
   const currentNav = NAV_ITEMS.find((n) => n.id === activeTab) || NAV_ITEMS[0];
 
   return (
     <div className="relative min-h-screen bg-[#F4F6FB] dark:bg-[#080D1B] text-[#0F172A] dark:text-[#EEF2F9] flex flex-col lg:flex-row transition-colors duration-300 overflow-x-clip">
-      {/* Ultra-slim Scroll Progress Indicator */}
-      <div aria-hidden="true" className="no-print fixed top-0 left-0 right-0 h-[2.5px] z-50 pointer-events-none">
+      {/* Ultra-slim compositor-only Scroll Progress Indicator */}
+      <div aria-hidden="true" className="no-print fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none">
         <div
-          className="h-full bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#EA580C] transition-[width] duration-100 ease-out"
-          style={{ width: `${scrollProgress}%` }}
+          className="h-full w-full origin-left bg-[#1E40AF] dark:bg-[#EA580C] transition-transform duration-100 ease-out"
+          style={{ transform: `scaleX(${scrollProgress / 100})` }}
         />
       </div>
 
-      {/* Subtle Ambient Royal Blue & Orange Aurora Background */}
-      <div aria-hidden="true" className="no-print pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <div className="anim-aurora-a absolute -top-28 -left-24 w-[420px] h-[420px] rounded-full bg-[#2563EB]/10 dark:bg-[#2563EB]/16 blur-3xl" />
-        <div className="anim-aurora-b absolute top-1/3 -right-28 w-[380px] h-[380px] rounded-full bg-[#EA580C]/9 dark:bg-[#EA580C]/14 blur-3xl" />
-      </div>
+      {/* Subtle architectural drafting dot background */}
+      <div aria-hidden="true" className="no-print bg-drafting-grid pointer-events-none fixed inset-0 z-0 opacity-70" />
 
       {/* Desktop Left Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white/95 dark:bg-[#0D1528]/95 backdrop-blur-md border-r border-[#DDE4F0] dark:border-[#1E2B45] z-30 transition-colors">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 lg:left-0 bg-white dark:bg-[#0D1528] border-r border-[#DDE4F0] dark:border-[#1E2B45] z-30 transition-colors">
         <div className="h-16 px-6 flex items-center justify-between border-b border-[#DDE4F0] dark:border-[#1E2B45]">
           <button
             type="button"
@@ -327,9 +330,9 @@ export default function App() {
             className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 group"
           >
             <img
-              src="./icon.svg"
-              alt=""
-              className="w-8 h-8 rounded-xl shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
+              src="./pwa-192x192.png"
+              alt="Ikon DokuLap"
+              className="w-8 h-8 rounded-[9px] shrink-0 transition-transform duration-200 group-hover:scale-105"
             />
             <span className="text-lg font-bold tracking-tight text-[#0F172A] dark:text-white">
               Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
@@ -337,7 +340,7 @@ export default function App() {
           </button>
         </div>
 
-        <nav className="flex-1 p-3.5 space-y-1.5">
+        <nav className="flex-1 p-3.5 space-y-1">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeTab === item.id;
@@ -355,8 +358,8 @@ export default function App() {
                 }}
                 className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold transition-all duration-150 whitespace-nowrap active:scale-[0.98] ${
                   active
-                    ? 'bg-gradient-to-r from-[#1E40AF] to-[#2563EB] dark:from-[#1D4ED8] dark:to-[#EA580C]/85 text-white shadow-sm'
-                    : 'text-[#4E5D78] dark:text-[#94A3B8] hover:bg-[#EEF3FF] dark:hover:bg-[#152038] hover:text-[#1E40AF] dark:hover:text-[#93C5FD]'
+                    ? 'bg-[#1E40AF] dark:bg-[#2563EB] text-white'
+                    : 'text-[#4E5D78] dark:text-[#94A3B8] hover:bg-[#F4F6FB] dark:hover:bg-[#152038] hover:text-[#0F172A] dark:hover:text-white'
                 }`}
               >
                 <Icon className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#FED7AA]' : ''}`} />
@@ -387,7 +390,7 @@ export default function App() {
           onClick={() => setActiveTab('beranda')}
           className="flex items-center gap-2 min-w-0 text-left"
         >
-          <img src="./icon.svg" alt="" className="w-7 h-7 rounded-lg shrink-0" />
+          <img src="./pwa-192x192.png" alt="Ikon DokuLap" className="w-7 h-7 rounded-[7px] shrink-0" />
           <span className="min-w-0 flex flex-col items-start leading-none">
             <span className="text-sm font-bold tracking-tight text-[#0F172A] dark:text-white whitespace-nowrap">
               Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
@@ -415,19 +418,14 @@ export default function App() {
       {/* Main Content + Desktop Top Bar + Animated Footer */}
       <div className="relative z-10 flex-1 lg:pl-64 flex flex-col min-h-[calc(100vh-56px)] lg:min-h-screen pb-20 lg:pb-0">
         {/* Clean Desktop Top Bar */}
-        <header className="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between gap-8 bg-[#F4F6FB]/85 dark:bg-[#080D1B]/85 backdrop-blur-md border-b border-[#DDE4F0]/80 dark:border-[#1E2B45]/80">
-          <div className="flex items-center gap-2.5 text-sm min-w-0">
-            <span className="text-[#1E40AF] dark:text-[#60A5FA] font-bold whitespace-nowrap">
-              Doku<span className="text-[#EA580C] dark:text-[#FB923C]">Lap</span>
-            </span>
-            <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334155]">•</span>
+        <header className="hidden lg:flex sticky top-0 z-20 h-16 px-8 items-center justify-between gap-8 bg-[#F4F6FB]/92 dark:bg-[#080D1B]/92 backdrop-blur-md border-b border-[#DDE4F0] dark:border-[#1E2B45]">
+          <div className="flex items-center gap-3 text-sm min-w-0">
             <span className="header-acronym-wrap header-acronym-underline min-w-0">
-              <span className="header-acronym-dot" aria-hidden="true" />
               <span className="header-acronym-text truncate">
                 Dokumentasi Lapangan
               </span>
             </span>
-            <span aria-hidden="true" className="text-[#EA580C] dark:text-[#FB923C] font-bold">/</span>
+            <span aria-hidden="true" className="text-[#CBD5E1] dark:text-[#334155]">·</span>
             <span className="font-semibold text-[#0F172A] dark:text-white whitespace-nowrap shrink-0">
               {currentNav.title}
             </span>
@@ -439,7 +437,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => startNewVisit()}
-                className="anim-btn-sheen min-h-[40px] px-4 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#EA580C] to-[#F97316] text-white text-xs font-semibold hover:from-[#C2410C] hover:to-[#EA580C] active:scale-[0.97] transition-all whitespace-nowrap shrink-0 shadow-sm"
+                className="anim-btn-sheen min-h-[40px] px-4 inline-flex items-center gap-1.5 rounded-xl bg-[#EA580C] text-white text-xs font-semibold hover:bg-[#C2410C] active:scale-[0.97] transition-all whitespace-nowrap shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Kunjungan Baru</span>
@@ -641,6 +639,7 @@ export default function App() {
         </button>
       )}
 
+      <SaveSuccessPopup state={savePopup} onDismiss={() => setSavePopup(null)} />
       <Toast toast={toast} onDismiss={() => setToast(null)} />
     </div>
   );

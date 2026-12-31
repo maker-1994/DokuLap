@@ -1,12 +1,33 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
   <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#1E40AF"/>
-      <stop offset="100%" stop-color="#172554"/>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A3172"/>
+      <stop offset="100%" stop-color="#0B153D"/>
+    </linearGradient>
+    <linearGradient id="sheetShade" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#E2E8F0"/>
+    </linearGradient>
+    <linearGradient id="checkGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FB923C"/>
+      <stop offset="100%" stop-color="#EA580C"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bgGrad)"/>
-  <path d="M128 242L256 144L384 242" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M168 246V356C168 364.837 175.163 372 184 372H328C336.837 372 344 364.837 344 356V246" fill="none" stroke="#FFFFFF" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M214 300L244 330L302 268" fill="none" stroke="#FB923C" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="512" height="512" rx="108" fill="url(#bgGrad)"/>
+  <!-- Clipboard outer frame -->
+  <rect x="148" y="142" width="208" height="246" rx="22" fill="none" stroke="#FFFFFF" stroke-width="18"/>
+  <!-- Clipboard clip top -->
+  <path d="M204 146C204 134 214 126 226 126H236C240 112 246 106 254 106C262 106 268 112 272 126H282C294 126 304 134 304 146V162H204V146Z" fill="#FFFFFF"/>
+  <circle cx="254" cy="126" r="8" fill="#0A2861"/>
+  <!-- Document sheet silhouette -->
+  <path d="M174 248L252 178L318 242V358H174V248Z" fill="url(#sheetShade)"/>
+  <path d="M174 248L252 178V248H174Z" fill="#FFFFFF"/>
+  <!-- Location pin with aperture ring (top-right) -->
+  <path d="M318 114C286 114 260 140 260 172C260 212 318 262 318 262C318 262 376 212 376 172C376 140 350 114 318 114Z" fill="#FFFFFF" stroke="#0A2861" stroke-width="10"/>
+  <circle cx="318" cy="170" r="26" fill="none" stroke="#0A2861" stroke-width="9"/>
+  <circle cx="318" cy="170" r="9" fill="#0A2861"/>
+  <!-- Bold orange diagonal checkmark -->
+  <path d="M196 312L252 368L374 238" fill="none" stroke="#0B153D" stroke-width="58" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M196 312L252 368L374 238" fill="none" stroke="url(#checkGrad)" stroke-width="38" stroke-linecap="square" stroke-linejoin="miter"/>
 </svg>

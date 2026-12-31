@@ -146,7 +146,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setSaving(true);
     try {
       await onSaveSettings(form);
-      onNotify('success', 'Pengaturan profil & format laporan dinas berhasil disimpan.');
     } catch (err) {
       onNotify('error', (err as Error).message);
     } finally {

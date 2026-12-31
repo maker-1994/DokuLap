@@ -155,15 +155,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
   return (
     <div className="space-y-5 sm:space-y-6">
       {/* Executive Hero Split */}
-      <section className="anim-fade-up relative rounded-3xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch shadow-xs">
-        <div
-          aria-hidden="true"
-          className="anim-shimmer-line absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-[#1E40AF] via-[#2563EB] to-[#EA580C] z-10 pointer-events-none"
-        />
+      <section className="anim-fade-up relative rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
         <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-3">
             <p className="text-xs font-semibold text-[#1E40AF] dark:text-[#60A5FA]">
-              DokuLap · <span className="text-[#EA580C] dark:text-[#FB923C]">Dokumentasi Lapangan · PAUD &amp; Nonformal</span>
+              DokuLap · <span className="text-[#EA580C] dark:text-[#FB923C]">PAUD &amp; Nonformal</span>
             </p>
             {inspectorName && (
               <h1 className="text-2xl sm:text-[32px] font-bold tracking-tight text-[#0F172A] dark:text-white text-balance leading-[1.18]">
@@ -179,7 +175,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={() => onStartVisit()}
-              className="anim-btn-sheen min-h-[48px] px-6 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#2563EB] text-white text-sm font-semibold hover:from-[#173082] hover:to-[#1E40AF] active:scale-[0.98] transition-all whitespace-nowrap shrink-0 shadow-sm"
+              className="anim-btn-sheen min-h-[46px] px-5 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] dark:hover:bg-[#1D4ED8] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
               <Plus className="w-4 h-4 text-[#FED7AA]" />
               <span>Mulai Kunjungan Baru</span>
@@ -187,9 +183,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={onOpenSchools}
-              className="min-h-[48px] px-5 inline-flex items-center justify-center gap-2 rounded-full border border-[#FDBA74] dark:border-[#9A3412] bg-[#FFF3EB] dark:bg-[#2A160B] text-[#C2410C] dark:text-[#FB923C] text-sm font-semibold hover:bg-[#FFE7D6] dark:hover:bg-[#3A1E0E] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
+              className="min-h-[46px] px-5 inline-flex items-center justify-center gap-2 rounded-xl border border-[#DDE4F0] dark:border-[#263859] bg-[#F8FAFD] dark:bg-[#131D35] text-[#0F172A] dark:text-[#EEF2F9] text-sm font-semibold hover:border-[#EA580C]/50 hover:text-[#C2410C] dark:hover:text-[#FB923C] active:scale-[0.98] transition-all whitespace-nowrap shrink-0"
             >
-              <FileSpreadsheet className="w-4 h-4" />
+              <FileSpreadsheet className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C]" />
               <span>Impor Excel Dapodik</span>
             </button>
           </div>
@@ -218,9 +214,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   <AnimatedNumber value={schoolCoveragePct} suffix="%" />
                 </span>
               </div>
-              <div className="h-2.5 w-full rounded-full bg-white/20 p-0.5 overflow-hidden backdrop-blur-xs">
+              <div className="h-1.5 w-full rounded-full bg-white/25 overflow-hidden">
                 <div
-                  className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#3B82F6] via-[#60A5FA] to-[#FB923C] transition-all duration-500"
+                  className="anim-bar-x h-full rounded-full bg-[#FB923C] transition-transform duration-500"
                   style={{ width: `${schoolCoveragePct}%` }}
                 />
               </div>
@@ -229,46 +225,46 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </section>
 
-      {/* 4-Column Modern KPI Strip with Mini Oval Bars */}
+      {/* 4-Column KPI Strip */}
       <section className="anim-fade-up-d1 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <button
           type="button"
           onClick={onOpenSchools}
-          className="group anim-card-lift text-left rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
+          className="group anim-card-lift text-left rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
         >
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Satuan Terdaftar</span>
-            <Building2 className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+            <Building2 className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] transition-transform duration-200 group-hover:scale-110" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
             <AnimatedNumber value={schools.length} />
           </p>
-          <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#3B82F6] transition-all duration-500"
-              style={{ width: `${schools.length > 0 ? Math.max(12, schoolCoveragePct) : 0}%` }}
+              className="anim-bar-x h-full rounded-full bg-[#1E40AF] dark:bg-[#3B82F6] transition-transform duration-500"
+              style={{ width: `${schools.length > 0 ? Math.max(10, schoolCoveragePct) : 0}%` }}
             />
           </div>
           <p className="text-[11px] text-[#64748B] dark:text-[#8A9BB8] mt-2 tabular-nums truncate">
-            {visitedSchoolCount} terkunjungi · TK/KB/SPS/TPA/PKBM/SKB
+            {visitedSchoolCount} terkunjungi · 6 jenjang
           </p>
         </button>
 
         <button
           type="button"
           onClick={onOpenHistory}
-          className="group anim-card-lift text-left rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
+          className="group anim-card-lift text-left rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#1E40AF]/50 dark:hover:border-[#60A5FA]/50"
         >
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Laporan Selesai</span>
-            <FileText className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
+            <FileText className="w-4 h-4 text-[#1E40AF] dark:text-[#60A5FA] transition-transform duration-200 group-hover:scale-110" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
             <AnimatedNumber value={completedCount} />
           </p>
-          <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#60A5FA] transition-all duration-500"
+              className="anim-bar-x h-full rounded-full bg-[#1E40AF] dark:bg-[#60A5FA] transition-transform duration-500"
               style={{ width: `${completionPct}%` }}
             />
           </div>
@@ -280,18 +276,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <button
           type="button"
           onClick={onOpenHistory}
-          className="group anim-card-lift text-left rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#EA580C]/50 dark:hover:border-[#FB923C]/50"
+          className="group anim-card-lift text-left rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5 hover:border-[#EA580C]/50 dark:hover:border-[#FB923C]/50"
         >
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Draft Tersimpan</span>
-            <ClipboardCheck className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+            <ClipboardCheck className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] transition-transform duration-200 group-hover:scale-110" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
             <AnimatedNumber value={draftCount} />
           </p>
-          <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#EA580C] to-[#FB923C] transition-all duration-500"
+              className="anim-bar-x h-full rounded-full bg-[#EA580C] dark:bg-[#FB923C] transition-transform duration-500"
               style={{ width: `${draftPct}%` }}
             />
           </div>
@@ -300,17 +296,17 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </p>
         </button>
 
-        <div className="group anim-card-lift rounded-2xl bg-white/95 dark:bg-[#0F172A]/95 backdrop-blur-sm border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5">
+        <div className="group anim-card-lift rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#4E5D78] dark:text-[#94A3B8]">
             <span className="text-xs font-semibold">Foto Bukti</span>
-            <Camera className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6" />
+            <Camera className="w-4 h-4 text-[#EA580C] dark:text-[#FB923C] transition-transform duration-200 group-hover:scale-110" />
           </div>
           <p className="text-2xl sm:text-3xl font-bold text-[#0F172A] dark:text-white mt-2.5 tabular-nums tracking-tight">
             <AnimatedNumber value={photoCount} />
           </p>
-          <div className="mt-3 h-2 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-[#E8EEF9] dark:bg-[#17233E] overflow-hidden">
             <div
-              className="anim-bar-x anim-bar-gloss h-full rounded-full bg-gradient-to-r from-[#1E40AF] to-[#EA580C] transition-all duration-500"
+              className="anim-bar-x h-full rounded-full bg-[#0F172A] dark:bg-[#CBD5E1] transition-transform duration-500"
               style={{ width: `${photoCount > 0 ? Math.min(100, Math.round((photoCount / Math.max(visits.length * 4, photoCount)) * 100)) : 0}%` }}
             />
           </div>
@@ -322,7 +318,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Oval Charts Row 1 */}
       <div className="anim-fade-up-d2 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
-        <section className="lg:col-span-7 rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <section className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
@@ -340,7 +336,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <OvalVerticalBarChart data={monthlyTrend} />
         </section>
 
-        <section className="lg:col-span-5 rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 flex flex-col justify-between gap-4">
+        <section className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 flex flex-col justify-between gap-4">
           <div>
             <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
               {evalSummary.total > 0 ? 'Ringkasan Hasil Evaluasi' : 'Proporsi Status Laporan'}
@@ -364,7 +360,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
       {/* Oval Charts Row 2 */}
       <div className="anim-fade-up-d3 grid grid-cols-1 gap-4 sm:gap-5">
-        <section className="rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 space-y-4">
+        <section className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div>
               <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
@@ -402,7 +398,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
       {/* Operational Bottom Split */}
       <div className="anim-fade-up-d4 grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
         <section className="lg:col-span-5 space-y-4">
-          <div className="rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden">
+          <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden">
             <div className="px-5 py-4 border-b border-[#E9EEF7] dark:border-[#1E2B45]">
               <h2 className="text-base font-bold text-[#0F172A] dark:text-white">
                 Akses Cepat Kunjungan
@@ -430,8 +426,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </div>
           </div>
 
-          <div className="rounded-3xl bg-gradient-to-br from-[#EEF3FF] to-[#FFF3EB] dark:from-[#122042] dark:to-[#29170D] border border-[#D1DDF7] dark:border-[#243761] p-5 space-y-3">
-            <p className="text-xs font-bold text-[#1E40AF] dark:text-[#93C5FD]">
+          <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] p-5 space-y-3">
+            <p className="text-xs font-semibold text-[#4E5D78] dark:text-[#94A3B8]">
               Fitur Lapangan Terintegrasi
             </p>
             <div className="grid grid-cols-4 gap-2 text-[11px] text-[#0F172A] dark:text-[#EEF2F9]">
@@ -472,7 +468,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
 
           {recentVisits.length === 0 ? (
-            <div className="rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
+            <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] overflow-hidden grid grid-cols-1 sm:grid-cols-12 items-stretch">
               <div className="sm:col-span-5 relative min-h-[175px] bg-[#E5EBF7] dark:bg-[#152038] overflow-hidden group">
                 <img
                   src={DESK_IMG}
@@ -495,7 +491,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenSchools}
-                      className="anim-btn-sheen min-h-[44px] px-5 rounded-full bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] transition-colors"
+                      className="anim-btn-sheen min-h-[44px] px-5 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] transition-colors"
                     >
                       Kelola Data Satuan
                     </button>
@@ -503,7 +499,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onStartVisit()}
-                      className="anim-btn-sheen min-h-[44px] px-5 rounded-full bg-[#EA580C] text-white text-sm font-semibold hover:bg-[#C2410C] transition-colors"
+                      className="anim-btn-sheen min-h-[44px] px-5 rounded-xl bg-[#EA580C] text-white text-sm font-semibold hover:bg-[#C2410C] transition-colors"
                     >
                       Catat Kunjungan Pertama
                     </button>
@@ -512,7 +508,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="rounded-3xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] divide-y divide-[#E9EEF7] dark:divide-[#1E2B45] overflow-hidden">
+            <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-[#DDE4F0] dark:border-[#1E2B45] divide-y divide-[#E9EEF7] dark:divide-[#1E2B45] overflow-hidden">
               {recentVisits.map((v) => {
                 const jenisLabel =
                   v.jenisKunjungan === 'Lainnya' && v.jenisKunjunganLainnya
