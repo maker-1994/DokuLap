@@ -1331,24 +1331,33 @@ export const VisitFormView: React.FC<VisitFormViewProps> = ({
               ))}
             </div>
 
-            <div className="p-4 sm:px-5 bg-[#F7F9FC] dark:bg-[#0C1426] border-t border-[#DDE4F0] dark:border-[#1E2B45] flex gap-2">
-              <input
-                type="text"
-                value={customAspect}
-                onChange={(e) => setCustomAspect(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addCustomEvalItem();
+            <div className="p-4 sm:px-5 bg-[#F7F9FC] dark:bg-[#0C1426] border-t border-[#DDE4F0] dark:border-[#1E2B45] flex flex-wrap sm:flex-nowrap items-center gap-2">
+              <div className="flex items-center gap-2 flex-1 min-w-[200px]">
+                <input
+                  type="text"
+                  value={customAspect}
+                  onChange={(e) => setCustomAspect(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addCustomEvalItem();
+                    }
+                  }}
+                  placeholder="Tambah butir evaluasi khusus (ketik atau mic)..."
+                  className={`${inputCls} flex-1 min-w-0`}
+                />
+                <VoiceInputButton
+                  compact
+                  onTranscript={(txt) =>
+                    setCustomAspect((prev) => appendTranscript(prev, txt))
                   }
-                }}
-                placeholder="Tambah butir evaluasi khusus..."
-                className={`${inputCls} flex-1`}
-              />
+                  onError={(msg) => onNotify('error', msg)}
+                />
+              </div>
               <button
                 type="button"
                 onClick={addCustomEvalItem}
-                className="min-h-[44px] px-4 inline-flex items-center gap-1.5 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] shrink-0"
+                className="min-h-[44px] px-4 w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1E40AF] dark:bg-[#2563EB] text-white text-sm font-semibold hover:bg-[#173082] active:scale-[0.98] transition-all shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah</span>

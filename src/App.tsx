@@ -123,7 +123,7 @@ export default function App() {
       }
       const meta = document.querySelector('meta[name="theme-color"]');
       if (meta) {
-        meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#0E2866');
+        meta.setAttribute('content', theme === 'dark' ? '#0B1329' : '#1E40AF');
       }
     } catch {
       // Ignore DOM update errors in restricted contexts
