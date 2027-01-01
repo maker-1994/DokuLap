@@ -268,6 +268,141 @@
   background-size: 24px 24px;
 }
 
+/* Aesthetic editorial motion choreography (compositor-only) */
+@keyframes heroKenBurns {
+  0% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.065) translate3d(-1.2%, -0.8%, 0);
+  }
+  100% {
+    transform: scale(1.01) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes heroScrimIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes softRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes copyReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.anim-hero-kenburns {
+  will-change: transform;
+  animation: heroKenBurns 22s ease-in-out infinite;
+}
+
+.group:hover .anim-hero-kenburns {
+  animation-play-state: paused;
+}
+
+.anim-hero-overlay {
+  animation: heroScrimIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) 180ms both;
+}
+
+.anim-copy-in-1 {
+  animation: copyReveal 0.46s cubic-bezier(0.16, 1, 0.3, 1) 60ms both;
+}
+
+.anim-copy-in-2 {
+  animation: copyReveal 0.48s cubic-bezier(0.16, 1, 0.3, 1) 130ms both;
+}
+
+.anim-copy-in-3 {
+  animation: copyReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) 210ms both;
+}
+
+.anim-kpi-in {
+  animation: softRise 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-section-settle {
+  animation: softRise 0.58s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.anim-kpi-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-kpi-card::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--kpi-accent, #1E40AF);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.anim-kpi-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -18px rgba(15, 23, 42, 0.28);
+}
+
+.dark .anim-kpi-card:hover {
+  box-shadow: 0 12px 26px -18px rgba(0, 0, 0, 0.65);
+}
+
+.anim-kpi-card:hover::after {
+  transform: scaleX(1);
+}
+
+.anim-kpi-card:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.anim-row-slide {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease;
+}
+
+.anim-row-slide:active {
+  transform: scale(0.992);
+}
+
+.anim-feature-tile {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-feature-tile:hover {
+  transform: translateY(-3px);
+}
+
 /* Celebratory save popup animations (compositor-only & SVG stroke draw) */
 @keyframes saveCardPop {
   0% {
@@ -753,7 +888,14 @@
   .anim-save-check,
   .anim-save-halo,
   .anim-save-burst,
-  .anim-save-progress {
+  .anim-save-progress,
+  .anim-hero-kenburns,
+  .anim-hero-overlay,
+  .anim-copy-in-1,
+  .anim-copy-in-2,
+  .anim-copy-in-3,
+  .anim-kpi-in,
+  .anim-section-settle {
     animation: none !important;
   }
   .anim-save-circle,
